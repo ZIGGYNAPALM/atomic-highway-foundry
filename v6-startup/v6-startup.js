@@ -7,6 +7,29 @@ Hooks.once("ready", async () => {
 
   console.log("V6 STARTUP — SORK");
 	  /* =========================================
+     V6 ROLL ENGINE — AUTO INITIALIZATION
+     ========================================= */
+
+  try {
+    const rollEngine = game.macros.getName("V6 Roll Engine");
+
+    if (rollEngine) {
+      await rollEngine.execute({
+        initializeOnly: true
+      });
+
+      if (globalThis.v6EngineListenerInstalled) {
+        console.log("V6 ROLL ENGINE — SORK");
+      } else {
+        console.warn("V6 ROLL ENGINE — NOT INITIALIZED");
+      }
+    } else {
+      console.warn("V6 ROLL ENGINE — MACRO NOT FOUND");
+    }
+  } catch (error) {
+    console.error("V6 ROLL ENGINE — STARTUP ERROR", error);
+  }
+	  /* =========================================
      V6 CSB CROSS-WINDOW COMPATIBILITY PATCH
      Fix TemplateSystem.isModified in detached
      browser windows.
