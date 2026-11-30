@@ -2367,6 +2367,12 @@ async function v6OpenHealthDialog(actor, sheet) {
             Non-Lethal
           </label>
         </div>
+		        <div style="margin: 12px 0;">
+          <label>
+            <input type="checkbox" id="v6hi-bypass-protection">
+            Bypass Protection
+          </label>
+        </div>
       </div>
     `,
 
@@ -2389,6 +2395,9 @@ async function v6OpenHealthDialog(actor, sheet) {
               'input[name="damageType"]:checked'
             )?.value;
 
+          const bypassProtection =
+            dialog.element.querySelector("#v6hi-bypass-protection")?.checked === true;
+			
           if (damageType === "nonlethal") {
 
             if (isVehicle) {
@@ -2423,7 +2432,7 @@ async function v6OpenHealthDialog(actor, sheet) {
                 actor.system?.template === beastTemplate.id);
 
             const currentProtection =
-              usesPersonalProtection
+              !bypassProtection && usesPersonalProtection
                 ? Number(actor.system?.props?.PROTECTION ?? 0)
                 : 0;
 
@@ -2470,7 +2479,7 @@ async function v6OpenHealthDialog(actor, sheet) {
                 actor.system?.template === beastTemplate.id);
 
             const currentProtection =
-              (usesPersonalProtection || isVehicle)
+              !bypassProtection && (usesPersonalProtection || isVehicle)
                 ? Number(actor.system?.props?.PROTECTION ?? 0)
                 : 0;
 
