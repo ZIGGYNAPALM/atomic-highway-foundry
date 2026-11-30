@@ -2260,7 +2260,11 @@ function v6SetNonLethalBar(sheet, actor) {
           }
         ]
       });
-
+	    if (typeof config.render === "function") {
+      dialog.addEventListener("render", event => {
+        config.render(event, dialog);
+      });
+    }
     dialog.addEventListener(
       "close",
       () => finish(null),
