@@ -2904,6 +2904,7 @@ setTimeout(() => {
           `,
 
           render: (event, dialog) => {
+			              console.log("V6 SKILL POPUP — RENDER SORK");
             const input =
               dialog.element.querySelector('[name="skillValue"]');
 
