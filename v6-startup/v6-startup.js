@@ -2260,11 +2260,7 @@ function v6SetNonLethalBar(sheet, actor) {
           }
         ]
       });
-	    if (typeof config.render === "function") {
-      dialog.addEventListener("render", event => {
-        config.render(event, dialog);
-      });
-    }
+	
     dialog.addEventListener(
       "close",
       () => finish(null),
@@ -2285,11 +2281,15 @@ function v6SetNonLethalBar(sheet, actor) {
         }
       );
 
-    } else {
+       } else {
 
       await dialog.render({
         force: true
       });
+    }
+
+    if (typeof config.render === "function") {
+      config.render(null, dialog);
     }
   });
 }
