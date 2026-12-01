@@ -5916,10 +5916,39 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 ) return;
 
   /* TEMPORARY — GM DASH CONSTRUCTION EXEMPTION */
+
   if (
     game.user.isGM &&
-    ["GM DASH", "GM DASHBOARD"].includes(actor.name)
+    actor.name === "GM DASH"
   ) return;
+
+  if (
+    game.user.isGM &&
+    actor.name === "GM DASHBOARD"
+  ) {
+
+    if (
+      app.element?.ownerDocument === document &&
+      typeof app.detachWindow === "function" &&
+      !app._v6DashDetaching
+    ) {
+      app._v6DashDetaching = true;
+
+      try {
+        await app.detachWindow();
+
+        console.log("V6 GM DASHBOARD — POP-OUT");
+
+      } catch (error) {
+        console.warn("V6 GM DASHBOARD — POP-OUT FAILED", error);
+
+      } finally {
+        app._v6DashDetaching = false;
+      }
+    }
+
+    return;
+  }
 	
 /*
  * Kill CSB's native Name / Template /
