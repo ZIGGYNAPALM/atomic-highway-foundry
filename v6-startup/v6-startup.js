@@ -5952,6 +5952,70 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       }
     }
 
+    /* V6 GM DASH — PC DROP */
+
+    const pcBox =
+      app.element?.querySelector('[data-key="DASHPC"]');
+
+    if (pcBox && !pcBox._v6DropArmed) {
+
+      pcBox._v6DropArmed = true;
+
+      pcBox.addEventListener("dragover", event => {
+        event.preventDefault();
+      });
+
+      pcBox.addEventListener("drop", async event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const data =
+          foundry.applications.ux.TextEditor
+            .implementation
+            .getDragEventData(event);
+
+        if (data.type !== "Actor" || !data.uuid) return;
+
+        const droppedActor = await fromUuid(data.uuid);
+
+        if (!droppedActor) return;
+
+        const allowed = ["Character", "Beast"].some(name => {
+          const template = game.actors.getName(name);
+
+          return template &&
+            droppedActor.system?.template === template.id;
+        });
+
+        if (!allowed) {
+          ui.notifications.warn("Only Characters and Beasts belong here.");
+          return;
+        }
+
+        const current =
+          actor.getFlag("world", "v6DashPCs") ?? [];
+
+        if (current.includes(data.uuid)) {
+          ui.notifications.warn("Actor already on Dashboard.");
+          return;
+        }
+
+        await actor.setFlag(
+          "world",
+          "v6DashPCs",
+          [...current, data.uuid]
+        );
+
+        ui.notifications.info(
+          `${droppedActor.name} added to Dashboard.`
+        );
+
+        console.log("V6 DASH — PC STORED:", droppedActor.name);
+
+      });
+    }
+	  
     return;
   }
 	
