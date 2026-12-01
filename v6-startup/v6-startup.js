@@ -6002,6 +6002,56 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         const memberName = doc.createElement("span");
         memberName.textContent = member.name;
 
+        memberName.style.cursor = "pointer";
+        memberName.style.textDecoration = "underline";
+
+        memberName.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const memberSheet = member.sheet;
+
+          if (
+            memberSheet &&
+            typeof app.renderChild === "function"
+          ) {
+            memberSheet._v6RenderAsChild = true;
+
+            try {
+              await app.renderChild(
+                memberSheet,
+                { force: true }
+              );
+
+              memberSheet.setPosition({
+                width: 762,
+                height: 778
+              });
+
+              v6KillCsbActorChrome(
+                memberSheet.element
+              );
+
+              v6InstallDetachButton(
+                memberSheet
+              );
+
+            } catch (error) {
+              memberSheet._v6RenderAsChild = false;
+
+              console.warn(
+                "V6 DASH — CHILD RENDER FAILED:",
+                member.name,
+                error
+              );
+            }
+
+            return;
+          }
+
+          memberSheet?.render(true);
+        };
+		  
         const removeButton = doc.createElement("span");
 
         removeButton.textContent = "×";
