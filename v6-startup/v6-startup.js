@@ -5971,9 +5971,19 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
       const doc = box.ownerDocument;
 
-      const list = doc.createElement("div");
-      list.classList.add("v6-dash-pc-list");
+      const originalLabel =
+        box.querySelector(".custom-system-label-root");
 
+      let list = box.querySelector(".v6-dash-pc-list");
+
+      if (!list) {
+        list = doc.createElement("div");
+        list.classList.add("v6-dash-pc-list");
+        box.appendChild(list);
+      }
+
+      list.replaceChildren();
+		
       for (const uuid of savedUuids) {
 
         const member = await fromUuid(uuid);
@@ -5989,11 +5999,12 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         list.appendChild(entry);
       }
 
-      if (list.childElementCount === 0) {
+      if (originalLabel) {
+        originalLabel.style.display =
+          list.childElementCount === 0 ? "" : "none";
+      } else if (list.childElementCount === 0) {
         list.textContent = "Drop Player Characters Here";
       }
-
-      box.replaceChildren(list);
     };
 
     await v6RenderDashPCs();
