@@ -6086,7 +6086,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         excludeBox.checked = (
           actor.getFlag("world", "v6DashPCExcluded") ?? []
         ).includes(uuid);
-
+        memberName.style.opacity =
+          excludeBox.checked ? "0.4" : "1";
+		  
         excludeBox.onchange = async (event) => {
           event.stopPropagation();
 
@@ -6102,6 +6104,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "v6DashPCExcluded",
             updated
           );
+          memberName.style.opacity =
+            excludeBox.checked ? "0.4" : "1";
         };
 
         entry.appendChild(excludeBox);
