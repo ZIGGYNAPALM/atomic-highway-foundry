@@ -6077,6 +6077,34 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           await v6RenderDashPCs();
         };
 
+        const excludeBox = doc.createElement("input");
+
+        excludeBox.type = "checkbox";
+        excludeBox.classList.add("v6-dash-pc-exclude");
+        excludeBox.title = "Exclude from encounter";
+
+        excludeBox.checked = (
+          actor.getFlag("world", "v6DashPCExcluded") ?? []
+        ).includes(uuid);
+
+        excludeBox.onchange = async (event) => {
+          event.stopPropagation();
+
+          const current =
+            actor.getFlag("world", "v6DashPCExcluded") ?? [];
+
+          const updated = excludeBox.checked
+            ? [...new Set([...current, uuid])]
+            : current.filter(id => id !== uuid);
+
+          await actor.setFlag(
+            "world",
+            "v6DashPCExcluded",
+            updated
+          );
+        };
+
+        entry.appendChild(excludeBox);
         entry.appendChild(memberName);
         entry.appendChild(removeButton);
 
