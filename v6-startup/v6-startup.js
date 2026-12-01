@@ -5915,6 +5915,12 @@ Hooks.on("renderApplicationV2", async (app, element) => {
   actor.documentName !== "Actor"
 ) return;
 
+  /* TEMPORARY — GM DASH CONSTRUCTION EXEMPTION */
+  if (
+    game.user.isGM &&
+    ["GM DASH", "GM DASHBOARD"].includes(actor.name)
+  ) return;
+	
 /*
  * Kill CSB's native Name / Template /
  * template-control chrome on every render.
