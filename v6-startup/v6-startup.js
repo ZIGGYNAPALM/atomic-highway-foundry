@@ -5935,6 +5935,11 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       app._v6DashDetaching = true;
 
       try {
+        app.setPosition({
+          width: 762,
+          height: 778
+        });
+		  
         await app.detachWindow();
 
         console.log("V6 GM DASHBOARD — POP-OUT");
