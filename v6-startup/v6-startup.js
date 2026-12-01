@@ -5994,7 +5994,41 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.classList.add("v6-dash-pc-entry");
         entry.dataset.uuid = uuid;
-        entry.textContent = member.name;
+        entry.style.display = "flex";
+        entry.style.alignItems = "center";
+        entry.style.justifyContent = "space-between";
+        entry.style.gap = "6px";
+
+        const memberName = doc.createElement("span");
+        memberName.textContent = member.name;
+
+        const removeButton = doc.createElement("span");
+
+        removeButton.textContent = "×";
+        removeButton.title =
+          `Remove ${member.name} from Dashboard`;
+
+        removeButton.style.cursor = "pointer";
+        removeButton.style.fontWeight = "bold";
+
+        removeButton.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const current =
+            actor.getFlag("world", "v6DashPCs") ?? [];
+
+          await actor.setFlag(
+            "world",
+            "v6DashPCs",
+            current.filter(id => id !== uuid)
+          );
+
+          await v6RenderDashPCs();
+        };
+
+        entry.appendChild(memberName);
+        entry.appendChild(removeButton);
 
         list.appendChild(entry);
       }
