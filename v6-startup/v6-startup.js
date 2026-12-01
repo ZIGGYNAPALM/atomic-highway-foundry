@@ -5957,6 +5957,47 @@ Hooks.on("renderApplicationV2", async (app, element) => {
     const pcBox =
       app.element?.querySelector('[data-key="DASHPC"]');
 
+    /* V6 GM DASH — PC ROSTER DISPLAY */
+
+    const v6RenderDashPCs = async () => {
+
+      const box =
+        app.element?.querySelector('[data-key="DASHPC"]');
+
+      if (!box) return;
+
+      const savedUuids =
+        actor.getFlag("world", "v6DashPCs") ?? [];
+
+      const doc = box.ownerDocument;
+
+      const list = doc.createElement("div");
+      list.classList.add("v6-dash-pc-list");
+
+      for (const uuid of savedUuids) {
+
+        const member = await fromUuid(uuid);
+
+        if (!member) continue;
+
+        const entry = doc.createElement("div");
+
+        entry.classList.add("v6-dash-pc-entry");
+        entry.dataset.uuid = uuid;
+        entry.textContent = member.name;
+
+        list.appendChild(entry);
+      }
+
+      if (list.childElementCount === 0) {
+        list.textContent = "Drop Player Characters Here";
+      }
+
+      box.replaceChildren(list);
+    };
+
+    await v6RenderDashPCs();
+	  
     if (pcBox && !pcBox._v6DropArmed) {
 
       pcBox._v6DropArmed = true;
@@ -6012,7 +6053,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         );
 
         console.log("V6 DASH — PC STORED:", droppedActor.name);
-
+        await v6RenderDashPCs();
       });
     }
 	  
