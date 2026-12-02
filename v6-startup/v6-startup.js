@@ -6517,10 +6517,27 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         const current =
           actor.getFlag("world", "v6DashMinors") ?? [];
 
+               const counters =
+          actor.getFlag("world", "v6DashMinorCounters") ?? {};
+
+        const number = Math.max(
+          counters[data.uuid] ?? 0,
+          ...current
+            .filter(entry => entry.uuid === data.uuid)
+            .map(entry => entry.number ?? 0)
+        ) + 1;
+
         const entry = {
           id: foundry.utils.randomID(),
-          uuid: data.uuid
+          uuid: data.uuid,
+          number: number
         };
+
+        await actor.setFlag(
+          "world",
+          "v6DashMinorCounters",
+          { ...counters, [data.uuid]: number }
+        );
 
         await actor.setFlag(
           "world",
