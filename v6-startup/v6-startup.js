@@ -6196,6 +6196,177 @@ Hooks.on("renderApplicationV2", async (app, element) => {
     const npcBox =
       app.element?.querySelector('[data-key="DASHNPC"]');
 
+	  
+    /* V6 GM DASH — NPC ROSTER DISPLAY */
+
+    const v6RenderDashNPCs = async () => {
+
+      const box =
+        app.element?.querySelector('[data-key="DASHNPC"]');
+
+      if (!box) return;
+
+      const savedUuids =
+        actor.getFlag("world", "v6DashNPCs") ?? [];
+
+      const doc = box.ownerDocument;
+
+      const originalLabel =
+        box.querySelector(".custom-system-label-root");
+
+      let list = box.querySelector(".v6-dash-npc-list");
+
+      if (!list) {
+        list = doc.createElement("div");
+        list.classList.add("v6-dash-npc-list");
+        box.appendChild(list);
+      }
+
+      list.replaceChildren();
+
+      for (const uuid of savedUuids) {
+
+        const member = await fromUuid(uuid);
+
+        if (!member) continue;
+
+        const entry = doc.createElement("div");
+
+        entry.classList.add("v6-dash-npc-entry");
+        entry.dataset.uuid = uuid;
+        entry.style.display = "flex";
+        entry.style.alignItems = "center";
+        entry.style.justifyContent = "space-between";
+        entry.style.gap = "6px";
+
+        const memberName = doc.createElement("span");
+        memberName.textContent = member.name;
+
+        memberName.style.cursor = "pointer";
+        memberName.style.textDecoration = "underline";
+
+        memberName.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const memberSheet = member.sheet;
+
+          if (
+            memberSheet &&
+            typeof app.renderChild === "function"
+          ) {
+            memberSheet._v6RenderAsChild = true;
+
+            try {
+              await app.renderChild(
+                memberSheet,
+                { force: true }
+              );
+
+              memberSheet.setPosition({
+                width: 762,
+                height: 778
+              });
+
+              v6KillCsbActorChrome(
+                memberSheet.element
+              );
+
+              v6InstallDetachButton(
+                memberSheet
+              );
+
+            } catch (error) {
+              memberSheet._v6RenderAsChild = false;
+
+              console.warn(
+                "V6 DASH — CHILD RENDER FAILED:",
+                member.name,
+                error
+              );
+            }
+
+            return;
+          }
+
+          memberSheet?.render(true);
+        };
+
+        const removeButton = doc.createElement("span");
+
+        removeButton.textContent = "×";
+        removeButton.title =
+          `Remove ${member.name} from Dashboard`;
+
+        removeButton.style.cursor = "pointer";
+        removeButton.style.fontWeight = "bold";
+
+        removeButton.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const current =
+            actor.getFlag("world", "v6DashNPCs") ?? [];
+
+          await actor.setFlag(
+            "world",
+            "v6DashNPCs",
+            current.filter(id => id !== uuid)
+          );
+
+          await v6RenderDashNPCs();
+        };
+
+        const excludeBox = doc.createElement("input");
+
+        excludeBox.type = "checkbox";
+        excludeBox.classList.add("v6-dash-npc-exclude");
+        excludeBox.title = "Exclude from encounter";
+
+        excludeBox.checked = (
+          actor.getFlag("world", "v6DashNPCExcluded") ?? []
+        ).includes(uuid);
+        memberName.style.opacity =
+          excludeBox.checked ? "0.4" : "1";
+
+        excludeBox.onchange = async (event) => {
+          event.stopPropagation();
+
+          const current =
+            actor.getFlag("world", "v6DashNPCExcluded") ?? [];
+
+          const updated = excludeBox.checked
+            ? [...new Set([...current, uuid])]
+            : current.filter(id => id !== uuid);
+
+          await actor.setFlag(
+            "world",
+            "v6DashNPCExcluded",
+            updated
+          );
+          memberName.style.opacity =
+            excludeBox.checked ? "0.4" : "1";
+        };
+
+        entry.appendChild(excludeBox);
+        entry.appendChild(memberName);
+        entry.appendChild(removeButton);
+
+        list.appendChild(entry);
+      }
+
+      if (originalLabel) {
+        originalLabel.style.display =
+          list.childElementCount === 0 ? "" : "none";
+      } else if (list.childElementCount === 0) {
+        list.textContent = "Drop NPCs Here";
+      }
+    };
+
+    await v6RenderDashNPCs();
+
+
+	
     if (npcBox && !npcBox._v6DropArmed) {
 
       npcBox._v6DropArmed = true;
@@ -6262,6 +6433,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         console.log("V6 DASH — NPC STORED:", droppedActor.name);
 
+		await v6RenderDashNPCs();
+		  
       });
     }	  
     return;
