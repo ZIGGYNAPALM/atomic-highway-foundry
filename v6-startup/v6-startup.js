@@ -6160,7 +6160,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           ui.notifications.warn("Only Characters and Beasts belong here.");
           return;
         }
+        const npcs =
+          actor.getFlag("world", "v6DashNPCs") ?? [];
 
+        if (npcs.includes(data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered under NPCs.`
+          );
+          return;
+        }
         const current =
           actor.getFlag("world", "v6DashPCs") ?? [];
 
@@ -6183,7 +6191,79 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         await v6RenderDashPCs();
       });
     }
-	  
+    /* V6 GM DASH — NPC DROP */
+
+    const npcBox =
+      app.element?.querySelector('[data-key="DASHNPC"]');
+
+    if (npcBox && !npcBox._v6DropArmed) {
+
+      npcBox._v6DropArmed = true;
+
+      npcBox.addEventListener("dragover", event => {
+        event.preventDefault();
+      });
+
+      npcBox.addEventListener("drop", async event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const data =
+          foundry.applications.ux.TextEditor
+            .implementation
+            .getDragEventData(event);
+
+        if (data.type !== "Actor" || !data.uuid) return;
+
+        const droppedActor = await fromUuid(data.uuid);
+
+        if (!droppedActor) return;
+
+        const allowed = ["Character", "Beast"].some(name => {
+          const template = game.actors.getName(name);
+
+          return template &&
+            droppedActor.system?.template === template.id;
+        });
+
+        if (!allowed) {
+          ui.notifications.warn("Only Characters and Beasts belong here.");
+          return;
+        }
+
+        const pcs =
+          actor.getFlag("world", "v6DashPCs") ?? [];
+
+        if (pcs.includes(data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered under PCs.`
+          );
+          return;
+        }
+
+        const current =
+          actor.getFlag("world", "v6DashNPCs") ?? [];
+
+        if (current.includes(data.uuid)) {
+          ui.notifications.warn("Actor already registered under NPCs.");
+          return;
+        }
+
+        await actor.setFlag(
+          "world",
+          "v6DashNPCs",
+          [...current, data.uuid]
+        );
+
+        ui.notifications.info(
+          `${droppedActor.name} added to NPCs.`
+        );
+
+        console.log("V6 DASH — NPC STORED:", droppedActor.name);
+
+      });
+    }	  
     return;
   }
 	
