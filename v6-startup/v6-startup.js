@@ -6169,6 +6169,17 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           );
           return;
         }
+
+        const minors =
+          actor.getFlag("world", "v6DashMinors") ?? [];
+
+        if (minors.some(entry => entry.uuid === data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered under Minor NPCs.`
+          );
+          return;
+        }
+		  
         const current =
           actor.getFlag("world", "v6DashPCs") ?? [];
 
@@ -6412,7 +6423,16 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           );
           return;
         }
+        const minors =
+          actor.getFlag("world", "v6DashMinors") ?? [];
 
+        if (minors.some(entry => entry.uuid === data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered under Minor NPCs.`
+          );
+          return;
+        }
+		  
         const current =
           actor.getFlag("world", "v6DashNPCs") ?? [];
 
@@ -6437,6 +6457,90 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 		  
       });
     }	  
+
+    /* V6 GM DASH — MINOR NPC DROP */
+
+    const minorBox =
+      app.element?.querySelector('[data-key="DASHMINOR"]');
+
+    if (minorBox && !minorBox._v6DropArmed) {
+
+      minorBox._v6DropArmed = true;
+
+      minorBox.addEventListener("dragover", event => {
+        event.preventDefault();
+      });
+
+      minorBox.addEventListener("drop", async event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const data =
+          foundry.applications.ux.TextEditor
+            .implementation
+            .getDragEventData(event);
+
+        if (data.type !== "Actor" || !data.uuid) return;
+
+        const droppedActor = await fromUuid(data.uuid);
+
+        if (!droppedActor) return;
+
+        const allowed = ["Character", "Beast"].some(name => {
+          const template = game.actors.getName(name);
+
+          return template &&
+            droppedActor.system?.template === template.id;
+        });
+
+        if (!allowed) {
+          ui.notifications.warn(
+            "Only Characters and Beasts belong here."
+          );
+          return;
+        }
+
+        const pcs =
+          actor.getFlag("world", "v6DashPCs") ?? [];
+
+        const npcs =
+          actor.getFlag("world", "v6DashNPCs") ?? [];
+
+        if (pcs.includes(data.uuid) || npcs.includes(data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered on another roster.`
+          );
+          return;
+        }
+
+        const current =
+          actor.getFlag("world", "v6DashMinors") ?? [];
+
+        const entry = {
+          id: foundry.utils.randomID(),
+          uuid: data.uuid
+        };
+
+        await actor.setFlag(
+          "world",
+          "v6DashMinors",
+          [...current, entry]
+        );
+
+        ui.notifications.info(
+          `${droppedActor.name} added to Minor NPCs.`
+        );
+
+        console.log(
+          "V6 DASH — MINOR NPC STORED:",
+          droppedActor.name,
+          entry.id
+        );
+
+      });
+    }	  
+	  
     return;
   }
 	
