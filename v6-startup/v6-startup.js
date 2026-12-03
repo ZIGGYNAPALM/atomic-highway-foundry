@@ -6952,6 +6952,35 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         };
 
         entry.appendChild(memberName);
+
+        /* V6 GM DASH — VEHICLE HEALTH CONTROL */
+
+        const healthDisplay = doc.createElement("span");
+
+        healthDisplay.classList.add("v6-dash-vehicle-health");
+
+        const props = member.system?.props ?? {};
+
+        healthDisplay.textContent =
+          `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
+
+        healthDisplay.title = "Open Health Interface";
+        healthDisplay.style.cursor = "pointer";
+        healthDisplay.style.fontWeight = "bold";
+        healthDisplay.style.whiteSpace = "nowrap";
+
+        healthDisplay.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          await v6OpenHealthDialog(
+            member,
+            app.element
+          );
+        };
+
+        entry.appendChild(healthDisplay);
+	  
         entry.appendChild(removeButton);
 
         list.appendChild(entry);
