@@ -5606,6 +5606,39 @@ Hooks.on(
   }
 );
 
+/* V6 GM DASH — LIVE PC HEALTH SYNC */
+
+Hooks.on("updateActor", updatedActor => {
+
+  if (!game.user.isGM) return;
+
+  const dashboard =
+    game.actors.getName("GM DASHBOARD");
+
+  if (!dashboard) return;
+
+  const root = dashboard.sheet?.element;
+
+  if (!root) return;
+
+  const props = updatedActor.system?.props ?? {};
+
+  for (const entry of root.querySelectorAll(".v6-dash-pc-entry")) {
+
+    if (entry.dataset.uuid !== updatedActor.uuid) continue;
+
+    const healthDisplay =
+      entry.querySelector(".v6-dash-pc-health");
+
+    if (!healthDisplay) continue;
+
+    healthDisplay.textContent =
+      `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
+
+  }
+
+});
+
 
 /*
  * Synchronize actors that already existed
