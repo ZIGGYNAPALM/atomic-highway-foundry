@@ -6744,7 +6744,70 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         await v6RenderDashMinors();
       });
     }	  
-	  
+    /* V6 GM DASH — VEHICLE DROP */
+
+    const vehicleBox =
+      app.element?.querySelector('[data-key="DASHVEH"]');
+
+    if (vehicleBox && !vehicleBox._v6DropArmed) {
+      vehicleBox._v6DropArmed = true;
+
+      vehicleBox.addEventListener("dragover", event => {
+        event.preventDefault();
+      });
+
+      vehicleBox.addEventListener("drop", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const data =
+          foundry.applications.ux.TextEditor.implementation
+            .getDragEventData(event);
+
+        if (data.type !== "Actor" || !data.uuid) return;
+
+        const droppedActor = await fromUuid(data.uuid);
+
+        if (!droppedActor) return;
+
+        const template = game.actors.getName("Vehicle");
+
+        if (
+          !template ||
+          droppedActor.system?.template !== template.id
+        ) {
+          ui.notifications.warn(
+            "Only Vehicles belong here."
+          );
+          return;
+        }
+
+        const current =
+          actor.getFlag("world", "v6DashVehicles") ?? [];
+
+        if (current.includes(data.uuid)) {
+          ui.notifications.warn(
+            `${droppedActor.name} is already registered.`
+          );
+          return;
+        }
+
+        await actor.setFlag(
+          "world",
+          "v6DashVehicles",
+          [...current, data.uuid]
+        );
+
+        ui.notifications.info(
+          `${droppedActor.name} added to Vehicles.`
+        );
+
+        console.log(
+          "V6 DASH — VEHICLE STORED:",
+          droppedActor.name
+        );
+      });
+    }	  
     return;
   }
 	
