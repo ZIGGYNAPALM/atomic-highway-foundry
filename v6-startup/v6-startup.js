@@ -5635,6 +5635,16 @@ Hooks.on("updateActor", updatedActor => {
     healthDisplay.textContent =
       `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
 
+    /* V6 GM DASH — LIVE PC FORTUNE SYNC */
+
+    const fortuneDisplay =
+      entry.querySelector(".v6-dash-pc-fortune");
+
+    if (fortuneDisplay) {
+      fortuneDisplay.textContent =
+        `F: ${props.Fortune ?? 0}`;
+    }
+
   }
 
 });
