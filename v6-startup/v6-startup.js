@@ -6176,7 +6176,29 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           );
         };
 
-        entry.appendChild(healthDisplay);		  
+        entry.appendChild(healthDisplay);		
+        /* V6 GM DASH — PC FORTUNE DISPLAY */
+
+        const characterTemplate =
+          game.actors.getName("Character");
+
+        if (
+          characterTemplate &&
+          member.system?.template === characterTemplate.id
+        ) {
+          const fortuneDisplay = doc.createElement("span");
+
+          fortuneDisplay.classList.add("v6-dash-pc-fortune");
+
+          fortuneDisplay.textContent =
+            `F: ${props.Fortune ?? 0}`;
+
+          fortuneDisplay.title = "Current Fortune";
+          fortuneDisplay.style.fontWeight = "bold";
+          fortuneDisplay.style.whiteSpace = "nowrap";
+
+          entry.appendChild(fortuneDisplay);
+        }		  
         entry.appendChild(removeButton);
 
         list.appendChild(entry);
