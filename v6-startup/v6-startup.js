@@ -6743,8 +6743,143 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         );
         await v6RenderDashMinors();
       });
-    }	  
-    /* V6 GM DASH — VEHICLE DROP */
+    }	
+
+	  
+    /* V6 GM DASH — VEHICLE ROSTER DISPLAY */
+
+    const v6RenderDashVehicles = async () => {
+      const box =
+        app.element?.querySelector('[data-key="DASHVEH"]');
+
+      if (!box) return;
+
+      const savedUuids =
+        actor.getFlag("world", "v6DashVehicles") ?? [];
+
+      const doc = box.ownerDocument;
+
+      const originalLabel =
+        box.querySelector(".custom-system-label-root");
+
+      let list =
+        box.querySelector(".v6-dash-vehicle-list");
+
+      if (!list) {
+        list = doc.createElement("div");
+        list.classList.add("v6-dash-vehicle-list");
+        box.appendChild(list);
+      }
+
+      list.replaceChildren();
+
+      for (const uuid of savedUuids) {
+        const member = await fromUuid(uuid);
+
+        if (!member) continue;
+
+        const entry = doc.createElement("div");
+
+        entry.classList.add("v6-dash-vehicle-entry");
+        entry.dataset.uuid = uuid;
+
+        entry.style.display = "flex";
+        entry.style.alignItems = "center";
+        entry.style.justifyContent = "space-between";
+        entry.style.gap = "6px";
+
+        const memberName = doc.createElement("span");
+
+        memberName.textContent = member.name;
+        memberName.style.cursor = "pointer";
+        memberName.style.textDecoration = "underline";
+
+        memberName.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const memberSheet = member.sheet;
+
+          if (
+            memberSheet &&
+            typeof app.renderChild === "function"
+          ) {
+            memberSheet._v6RenderAsChild = true;
+
+            try {
+              await app.renderChild(
+                memberSheet,
+                { force: true }
+              );
+
+              memberSheet.setPosition({
+                width: 762,
+                height: 778
+              });
+
+              v6KillCsbActorChrome(memberSheet.element);
+              v6InstallDetachButton(memberSheet);
+
+            } catch (error) {
+              memberSheet._v6RenderAsChild = false;
+
+              console.warn(
+                "V6 DASH — CHILD RENDER FAILED:",
+                member.name,
+                error
+              );
+            }
+
+            return;
+          }
+
+          memberSheet?.render(true);
+        };
+
+        const removeButton = doc.createElement("span");
+
+        removeButton.textContent = "×";
+
+        removeButton.title =
+          `Remove ${member.name} from Dashboard`;
+
+        removeButton.style.cursor = "pointer";
+        removeButton.style.fontWeight = "bold";
+
+        removeButton.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const current =
+            actor.getFlag("world", "v6DashVehicles") ?? [];
+
+          await actor.setFlag(
+            "world",
+            "v6DashVehicles",
+            current.filter(id => id !== uuid)
+          );
+
+          await v6RenderDashVehicles();
+        };
+
+        entry.appendChild(memberName);
+        entry.appendChild(removeButton);
+
+        list.appendChild(entry);
+      }
+
+      if (originalLabel) {
+        originalLabel.style.display =
+          list.childElementCount === 0 ? "" : "none";
+
+      } else if (list.childElementCount === 0) {
+        list.textContent = "Drop Vehicles Here";
+      }
+    };
+
+    await v6RenderDashVehicles();
+	  
+	  /* V6 GM DASH — VEHICLE DROP */
 
     const vehicleBox =
       app.element?.querySelector('[data-key="DASHVEH"]');
@@ -6806,6 +6941,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           "V6 DASH — VEHICLE STORED:",
           droppedActor.name
         );
+	        await v6RenderDashVehicles();	  
       });
     }	  
     return;
