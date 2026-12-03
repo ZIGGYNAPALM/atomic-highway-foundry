@@ -5606,7 +5606,7 @@ Hooks.on(
   }
 );
 
-/* V6 GM DASH — LIVE PC HEALTH SYNC */
+/* V6 GM DASH — LIVE PC AND NPC HEALTH SYNC */
 
 Hooks.on("updateActor", updatedActor => {
 
@@ -5623,12 +5623,12 @@ Hooks.on("updateActor", updatedActor => {
 
   const props = updatedActor.system?.props ?? {};
 
-  for (const entry of root.querySelectorAll(".v6-dash-pc-entry")) {
+  for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry")) {
 
     if (entry.dataset.uuid !== updatedActor.uuid) continue;
 
     const healthDisplay =
-      entry.querySelector(".v6-dash-pc-health");
+      entry.querySelector(".v6-dash-pc-health, .v6-dash-npc-health");
 
     if (!healthDisplay) continue;
 
