@@ -6073,7 +6073,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "v6DashPCs",
             current.filter(id => id !== uuid)
           );
+          const excluded =
+            actor.getFlag("world", "v6DashPCExcluded") ?? [];
 
+          await actor.setFlag(
+            "world",
+            "v6DashPCExcluded",
+            excluded.filter(id => id !== uuid)
+          );
           await v6RenderDashPCs();
         };
 
@@ -6324,7 +6331,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "v6DashNPCs",
             current.filter(id => id !== uuid)
           );
+          const excluded =
+            actor.getFlag("world", "v6DashNPCExcluded") ?? [];
 
+          await actor.setFlag(
+            "world",
+            "v6DashNPCExcluded",
+            excluded.filter(id => id !== uuid)
+          );
           await v6RenderDashNPCs();
         };
 
