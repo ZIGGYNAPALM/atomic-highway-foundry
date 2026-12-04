@@ -6302,7 +6302,65 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         list.textContent = "Drop Player Characters Here";
       }
     };
+    /* =========================================
+       V6 GM DASH — PARTY MONITOR
+       ========================================= */
 
+    const v6RenderDashParty = async () => {
+
+      const box =
+        app.element?.querySelector('[data-key="DASHPARTY"]');
+
+      if (!box) return;
+
+      const savedUuids =
+        actor.getFlag("world", "v6DashPCs") ?? [];
+
+      const doc = box.ownerDocument;
+
+      let monitor =
+        box.querySelector(".v6-dash-party-monitor");
+
+      if (!monitor) {
+        monitor = doc.createElement("div");
+        monitor.classList.add("v6-dash-party-monitor");
+
+        monitor.style.display = "flex";
+        monitor.style.width = "100%";
+        monitor.style.alignItems = "center";
+        monitor.style.justifyContent = "space-evenly";
+
+        box.appendChild(monitor);
+      }
+
+      monitor.replaceChildren();
+
+      for (const uuid of savedUuids) {
+
+        const member = await fromUuid(uuid);
+
+        if (!member) continue;
+
+        const instrument = doc.createElement("div");
+
+        instrument.classList.add("v6-dash-party-instrument");
+        instrument.dataset.uuid = uuid;
+
+        instrument.style.flex = "1 1 0";
+        instrument.style.minWidth = "0";
+        instrument.style.textAlign = "center";
+
+        const name = doc.createElement("div");
+
+        name.classList.add("v6-dash-party-name");
+        name.textContent = member.name;
+
+        instrument.appendChild(name);
+        monitor.appendChild(instrument);
+      }
+    };
+
+    await v6RenderDashParty();
     await v6RenderDashPCs();
 	  
     if (pcBox && !pcBox._v6DropArmed) {
