@@ -6250,7 +6250,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                     );
 
                     await member.update({
-                      "system.props.Fortune": current + amount
+					"system.props.Fortune": Math.min(10, current + amount)
                     });
                   }
                 },
