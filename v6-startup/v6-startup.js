@@ -5638,7 +5638,7 @@ Hooks.on("updateActor", updatedActor => {
     /* V6 GM DASH — LIVE PC FORTUNE SYNC */
 
     const fortuneDisplay =
-      entry.querySelector(".v6-dash-pc-fortune");
+entry.querySelector(".v6-dash-pc-fortune, .v6-dash-npc-fortune");
 
     if (fortuneDisplay) {
       fortuneDisplay.textContent =
