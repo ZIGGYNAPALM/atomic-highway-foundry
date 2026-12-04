@@ -6207,6 +6207,87 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           fortuneDisplay.style.fontWeight = "bold";
           fortuneDisplay.style.whiteSpace = "nowrap";
 
+          fortuneDisplay.style.cursor = "pointer";
+          fortuneDisplay.title = "Adjust Fortune";
+
+          fortuneDisplay.onclick = async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!game.user.isGM) return;
+
+            await v6RenderDialogFromSheet(app.element, {
+              window: {
+                title: "Adjust Fortune"
+              },
+              content: `
+                <p>Current Fortune:
+                  <strong>${Number(member.system.props.Fortune)}</strong>
+                </p>
+                <label>Amount:</label>
+                <input type="number"
+                       id="v6-fortune-amount"
+                       value="1" min="1" step="1">
+              `,
+              buttons: [
+                {
+                  action: "award",
+                  label: "Award",
+                  callback: async (event, button, dialog) => {
+                    const amount = Number(
+                      dialog.element.querySelector(
+                        "#v6-fortune-amount"
+                      )?.value
+                    );
+
+                    if (!Number.isSafeInteger(amount) || amount < 1) {
+                      ui.notifications.warn("Invalid Fortune amount.");
+                      return;
+                    }
+
+                    const current = Number(
+                      member.system.props.Fortune
+                    );
+
+                    await member.update({
+                      "system.props.Fortune": current + amount
+                    });
+                  }
+                },
+                {
+                  action: "deduct",
+                  label: "Deduct",
+                  callback: async (event, button, dialog) => {
+                    const amount = Number(
+                      dialog.element.querySelector(
+                        "#v6-fortune-amount"
+                      )?.value
+                    );
+
+                    if (!Number.isSafeInteger(amount) || amount < 1) {
+                      ui.notifications.warn("Invalid Fortune amount.");
+                      return;
+                    }
+
+                    const current = Number(
+                      member.system.props.Fortune
+                    );
+
+                    await member.update({
+                      "system.props.Fortune":
+                        Math.max(0, current - amount)
+                    });
+                  }
+                },
+                {
+                  action: "cancel",
+                  label: "Cancel"
+                }
+              ]
+            });
+          };
+
+
           entry.appendChild(fortuneDisplay);
         }		  
         entry.appendChild(removeButton);
