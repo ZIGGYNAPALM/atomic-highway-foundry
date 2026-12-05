@@ -6125,6 +6125,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             excluded.filter(id => id !== uuid)
           );
           await v6RenderDashPCs();
+          await v6RenderDashParty();			
         };
 
         const excludeBox = doc.createElement("input");
@@ -6438,6 +6439,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         console.log("V6 DASH — PC STORED:", droppedActor.name);
         await v6RenderDashPCs();
+        await v6RenderDashParty();
       });
     }
     /* V6 GM DASH — NPC DROP */
