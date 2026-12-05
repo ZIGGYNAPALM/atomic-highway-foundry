@@ -213,11 +213,22 @@ function v6KillCsbActorChrome(root) {
   ) return;
 
   const selectors = [
-	".custom-system-actor-content .sheet-header .profile-img-container",
-    ".custom-system-actor-content .sheet-header h1.charname",
-    ".custom-system-template-select",
-    ".custom-system-sheet-actions"
+    ".custom-system-actor-content .sheet-header .profile-img-container",
+    ".custom-system-actor-content .sheet-header h1.charname"
   ];
+
+  /*
+   * Preserve native CSB template controls
+   * until V6 replacement controls exist.
+   */
+  if (
+    root.querySelector(".v6-template-controls")
+  ) {
+    selectors.push(
+      ".custom-system-template-select",
+      ".custom-system-sheet-actions"
+    );
+  }
 
   for (const selector of selectors) {
 
