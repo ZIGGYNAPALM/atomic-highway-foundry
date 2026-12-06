@@ -6392,6 +6392,23 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         face.style.border = "none";
 
         gauge.appendChild(face);
+        /* V6 PARTY MONITOR — NEEDLE AND HUB */
+
+        const needle = face.cloneNode(false);
+
+        needle.src = member.system.props.HealthDialNeedle;
+        needle.classList.add("v6-party-health-needle");
+        needle.style.transformOrigin = "50% 50%";
+        needle.style.transform = "rotate(0deg)";
+
+        gauge.appendChild(needle);
+
+        const hub = face.cloneNode(false);
+
+        hub.src = member.system.props.HealthDialHub;
+        hub.classList.add("v6-party-health-hub");
+
+        gauge.appendChild(hub);		  
         instrument.appendChild(gauge);		  
         monitor.appendChild(instrument);
       }
