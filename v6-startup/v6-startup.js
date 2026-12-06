@@ -6368,6 +6368,31 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         name.textContent = member.name;
 
         instrument.appendChild(name);
+        /* V6 PARTY MONITOR — HEALTH GAUGE FACE */
+
+        const gauge = doc.createElement("div");
+
+        gauge.classList.add("v6-party-health-gauge");
+
+        gauge.style.position = "relative";
+        gauge.style.width = "100%";
+        gauge.style.maxWidth = "140px";
+        gauge.style.aspectRatio = "1 / 1";
+        gauge.style.margin = "0 auto";
+
+        const face = doc.createElement("img");
+
+        face.src = member.system.props.HealthDialFace;
+
+        face.style.position = "absolute";
+        face.style.inset = "0";
+        face.style.width = "100%";
+        face.style.height = "100%";
+        face.style.objectFit = "contain";
+        face.style.border = "none";
+
+        gauge.appendChild(face);
+        instrument.appendChild(gauge);		  
         monitor.appendChild(instrument);
       }
     };
