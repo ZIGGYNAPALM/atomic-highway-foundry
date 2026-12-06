@@ -2141,8 +2141,12 @@ const isVehicle =
   }
 }
    
-function v6SetNonLethalBar(sheet, actor) {
-  const bar = sheet.querySelector('[data-key="NLBar"] img');
+function v6SetNonLethalBar(
+  sheet,
+  actor,
+  barSelector = '[data-key="NLBar"] img'
+) {
+  const bar = sheet.querySelector(barSelector);
   if (!bar) return;
 
   const dmg = Number(actor?.system?.props?.NONLETHALDMG ?? 0);
