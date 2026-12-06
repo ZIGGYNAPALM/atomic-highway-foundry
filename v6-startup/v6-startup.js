@@ -5636,6 +5636,25 @@ Hooks.on("updateActor", updatedActor => {
 
   const props = updatedActor.system?.props ?? {};
 
+  /* V6 PARTY MONITOR — LIVE HEALTH NEEDLE SYNC */
+
+  for (const instrument of root.querySelectorAll(
+    ".v6-dash-party-instrument"
+  )) {
+    if (instrument.dataset.uuid !== updatedActor.uuid) continue;
+
+    const gauge =
+      instrument.querySelector(".v6-party-health-gauge");
+
+    if (!gauge) continue;
+
+    v6SetHealthNeedle(
+      gauge,
+      updatedActor,
+      ".v6-party-health-needle"
+    );
+  }
+	
   for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry, .v6-dash-vehicle-entry")) {
 
     if (entry.dataset.uuid !== updatedActor.uuid) continue;
