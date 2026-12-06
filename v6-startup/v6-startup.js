@@ -6437,7 +6437,48 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           ".v6-party-health-needle"
         );
 		  
-        instrument.appendChild(gauge);		  
+        instrument.appendChild(gauge);		
+
+        /* V6 PARTY MONITOR — HEALTH ODOMETER */
+
+        const odometer = doc.createElement("div");
+
+        odometer.classList.add("v6-party-health-odometer");
+
+        odometer.style.display = "grid";
+        odometer.style.gridTemplateColumns =
+          "repeat(3, 22px) 12px repeat(3, 22px)";
+        odometer.style.columnGap = "3px";
+        odometer.style.alignItems = "center";
+        odometer.style.width = "162px";
+        odometer.style.margin = "0 auto";
+        odometer.style.zoom = "0.5";
+
+        const drumKeys = [
+          "HEALTHODO100",
+          "HEALTHODO10",
+          "HEALTHODO",
+          null,
+          "HEALTHODO100MAX",
+          "HEALTHODO10MAX",
+          "HEALTHODOMAX"
+        ];
+
+        for (const key of drumKeys) {
+
+          const drum = doc.createElement("div");
+
+          if (key) {
+            drum.dataset.key = key;
+          } else {
+            drum.textContent = "/";
+          }
+
+          odometer.appendChild(drum);
+        }
+
+        instrument.appendChild(odometer);
+		  
         monitor.appendChild(instrument);
       }
     };
