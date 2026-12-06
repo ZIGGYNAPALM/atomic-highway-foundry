@@ -6478,7 +6478,12 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         }
 
         instrument.appendChild(odometer);
-		  
+
+        instrument.appendChild(odometer);
+
+        /* V6 PARTY MONITOR — INITIAL ODOMETER READING */
+        v6SetHealthOdometer(odometer, member);
+
         monitor.appendChild(instrument);
       }
     };
