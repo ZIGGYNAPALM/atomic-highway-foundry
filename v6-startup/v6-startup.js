@@ -5653,6 +5653,15 @@ Hooks.on("updateActor", updatedActor => {
       updatedActor,
       ".v6-party-health-needle"
     );
+	  
+    /* V6 PARTY MONITOR — LIVE ODOMETER SYNC */
+
+    const odometer =
+      instrument.querySelector(".v6-party-health-odometer");
+
+    if (odometer) {
+      v6SetHealthOdometer(odometer, updatedActor);
+    }	  
   }
 	
   for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry, .v6-dash-vehicle-entry")) {
