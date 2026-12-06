@@ -1575,7 +1575,11 @@ v6RefreshRemainingCustomSkillTapes();
 
   globalThis.v6HealthDialObservers = new Map();
 
-function v6SetHealthNeedle(sheet, actor) {
+function v6SetHealthNeedle(
+  sheet,
+  actor,
+  needleSelector = ".v6-health-dial-needle img"
+) {
   const props = actor?.system?.props;
   if (!props) return;
 
@@ -1595,9 +1599,7 @@ function v6SetHealthNeedle(sheet, actor) {
   if (maxHealth <= 0) return;
 
   const needle =
-    sheet.querySelector(
-      ".v6-health-dial-needle img"
-    );
+    sheet.querySelector(needleSelector);
 
   if (!needle) return;
 
