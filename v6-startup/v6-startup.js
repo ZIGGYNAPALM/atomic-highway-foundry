@@ -6410,7 +6410,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         hub.src = member.system.props.HealthDialHub;
         hub.classList.add("v6-party-health-hub");
 
-        gauge.appendChild(hub);		  
+        gauge.appendChild(hub);		
+/* V6 PARTY MONITOR — INITIAL HEALTH READING */
+        v6SetHealthNeedle(
+          gauge,
+          member,
+          ".v6-party-health-needle"
+        );
+		  
         instrument.appendChild(gauge);		  
         monitor.appendChild(instrument);
       }
