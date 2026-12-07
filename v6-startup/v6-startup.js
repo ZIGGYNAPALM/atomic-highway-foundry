@@ -6426,6 +6426,23 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         face.style.border = "none";
 
         gauge.appendChild(face);
+        /* V6 PARTY MONITOR — NON-LETHAL DAMAGE BAR */
+
+        const nonLethalBar = face.cloneNode(false);
+
+        nonLethalBar.src = member.system.props.NLBar;
+
+        nonLethalBar.classList.add(
+          "v6-party-nonlethal-bar"
+        );
+
+        gauge.appendChild(nonLethalBar);
+
+        v6SetNonLethalBar(
+          gauge,
+          member,
+          ".v6-party-nonlethal-bar"
+        );		  
         /* V6 PARTY MONITOR — NEEDLE AND HUB */
 
         const needle = face.cloneNode(false);
