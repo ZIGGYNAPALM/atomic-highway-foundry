@@ -5666,6 +5666,13 @@ Hooks.on("updateActor", updatedActor => {
     if (odometer) {
       v6SetHealthOdometer(odometer, updatedActor);
     }	  
+    /* V6 PARTY MONITOR — LIVE NON-LETHAL SYNC */
+
+    v6SetNonLethalBar(
+      gauge,
+      updatedActor,
+      ".v6-party-nonlethal-bar"
+    );	  
   }
 	
   for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry, .v6-dash-vehicle-entry")) {
