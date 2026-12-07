@@ -6518,7 +6518,50 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         /* V6 PARTY MONITOR — INITIAL ODOMETER READING */
         v6SetHealthOdometer(odometer, member);
+        /* V6 PARTY MONITOR — FORTUNE LIGHT BANK */
 
+        const characterTemplate =
+          game.actors.getName("Character");
+
+        if (
+          characterTemplate &&
+          member.system?.template === characterTemplate.id
+        ) {
+
+          const fortuneBank = doc.createElement("div");
+
+          fortuneBank.classList.add(
+            "v6-party-fortune-bank"
+          );
+
+          fortuneBank.style.display = "grid";
+          fortuneBank.style.gridTemplateColumns =
+            "repeat(5, 48px)";
+          fortuneBank.style.width = "240px";
+          fortuneBank.style.margin = "4px auto 0";
+          fortuneBank.style.zoom = "0.4";
+
+          for (let i = 0; i < 10; i++) {
+
+            const light = doc.createElement("img");
+
+            light.classList.add(
+              "v6-party-fortune-light"
+            );
+
+            light.src =
+              "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-off.png";
+
+            light.style.width = "48px";
+            light.style.height = "48px";
+            light.style.objectFit = "contain";
+            light.style.border = "none";
+
+            fortuneBank.appendChild(light);
+          }
+
+          instrument.appendChild(fortuneBank);
+        }
         monitor.appendChild(instrument);
       }
     };
