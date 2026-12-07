@@ -6380,7 +6380,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         monitor.style.display = "flex";
         monitor.style.width = "100%";
-        monitor.style.alignItems = "center";
+		monitor.style.alignItems = "flex-start";
         monitor.style.justifyContent = "space-evenly";
 
         box.appendChild(monitor);
