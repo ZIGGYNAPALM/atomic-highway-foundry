@@ -6595,6 +6595,24 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             fortuneBank.appendChild(light);
           }
 
+			          /* V6 PARTY MONITOR — INTERACTIVE FORTUNE BANK */
+
+          fortuneBank.style.cursor = "pointer";
+          fortuneBank.title = "Adjust Fortune";
+
+          fortuneBank.onclick = (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!game.user.isGM) return;
+
+            const entry = Array.from(
+              app.element.querySelectorAll(".v6-dash-pc-entry")
+            ).find(row => row.dataset.uuid === uuid);
+
+            entry?.querySelector(".v6-dash-pc-fortune")?.click();
+          };
+			
           instrument.appendChild(fortuneBank);
         }
         monitor.appendChild(instrument);
