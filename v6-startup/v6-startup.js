@@ -5673,7 +5673,7 @@ Hooks.on("updateActor", updatedActor => {
       updatedActor,
       ".v6-party-nonlethal-bar"
     );	  
-    /* V6 PARTY MONITOR — LIVE FORTUNE SYNC */
+    /* V6 PARTY MONITOR — LIVE FORTUNE SYNC  */
 
     const fortuneLights =
       instrument.querySelectorAll(".v6-party-fortune-light");
