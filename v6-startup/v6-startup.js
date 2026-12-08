@@ -6644,6 +6644,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         }
         monitor.appendChild(instrument);
       }
+
+      /* V6 PARTY MONITOR — EMPTY LABEL */
+      const originalLabel =
+        box.querySelector(".custom-system-label-root");
+
+      if (originalLabel) {
+        originalLabel.style.display =
+          monitor.childElementCount > 0 ? "none" : "";
+      }		
     };
 
     await v6RenderDashParty();
