@@ -6539,7 +6539,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "repeat(5, 48px)";
           fortuneBank.style.gap = "5px";
           fortuneBank.style.width = "260px";
-          fortuneBank.style.margin = "4px auto 0";
+          fortuneBank.style.margin = "14px auto 0";
           fortuneBank.style.zoom = "0.4";
 
           for (let i = 0; i < 10; i++) {
