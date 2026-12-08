@@ -6425,7 +6425,23 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         name.classList.add("v6-dash-party-name");
         name.textContent = member.name;
+        /* V6 PARTY MONITOR — OPEN ACTOR SHEET */
 
+        name.style.position = "relative";
+        name.style.zIndex = "5";
+        name.style.cursor = "pointer";
+        name.title = "Open Actor Sheet";
+
+        name.onclick = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const entry = Array.from(
+            app.element.querySelectorAll(".v6-dash-pc-entry")
+          ).find(row => row.dataset.uuid === uuid);
+
+          entry?.querySelector(".v6-dash-pc-name")?.click();
+        };
         instrument.appendChild(name);
         /* V6 PARTY MONITOR — HEALTH GAUGE FACE */
 
