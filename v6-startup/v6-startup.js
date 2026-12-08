@@ -6551,7 +6551,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             );
 
             light.src =
-              "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-off.png";
+              i < Number(member.system.props.Fortune ?? 0)
+                ? "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-on.png"
+                : "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-off.png";
 
             light.style.width = "48px";
             light.style.height = "48px";
