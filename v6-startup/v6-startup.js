@@ -6600,7 +6600,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           fortuneBank.style.position = "relative";
           fortuneBank.style.zIndex = "5";
           fortuneBank.style.cursor = "pointer";
-          fortuneBank.title = "Award 1 Fortune";
+          fortuneBank.title =
+            "Click: Award 1 Fortune | Shift+Click: Deduct 1 Fortune";
 
           fortuneBank.onclick = async (event) => {
             event.preventDefault();
@@ -6611,11 +6612,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             const current =
               Number(member.system.props.Fortune ?? 0);
 
-            if (current >= 10) return;
+            const adjustment = event.shiftKey ? -1 : 1;
+
+            const next =
+              Math.max(0, Math.min(10, current + adjustment));
+
+            if (next === current) return;
 
             await member.update({
-              "system.props.Fortune":
-                Math.min(10, current + 1)
+              "system.props.Fortune": next
             });
           };			
           instrument.appendChild(fortuneBank);
