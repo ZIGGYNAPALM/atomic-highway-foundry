@@ -6537,7 +6537,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           fortuneBank.style.display = "grid";
           fortuneBank.style.gridTemplateColumns =
             "repeat(5, 48px)";
-          fortuneBank.style.width = "240px";
+          fortuneBank.style.gap = "5px";
+          fortuneBank.style.width = "260px";
           fortuneBank.style.margin = "4px auto 0";
           fortuneBank.style.zoom = "0.4";
 
