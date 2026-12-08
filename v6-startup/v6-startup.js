@@ -6595,24 +6595,29 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             fortuneBank.appendChild(light);
           }
 
-			          /* V6 PARTY MONITOR — INTERACTIVE FORTUNE BANK */
+          /* V6 PARTY MONITOR — QUICK FORTUNE AWARD */
 
+          fortuneBank.style.position = "relative";
+          fortuneBank.style.zIndex = "5";
           fortuneBank.style.cursor = "pointer";
-          fortuneBank.title = "Adjust Fortune";
+          fortuneBank.title = "Award 1 Fortune";
 
-          fortuneBank.onclick = (event) => {
+          fortuneBank.onclick = async (event) => {
             event.preventDefault();
             event.stopPropagation();
 
             if (!game.user.isGM) return;
 
-            const entry = Array.from(
-              app.element.querySelectorAll(".v6-dash-pc-entry")
-            ).find(row => row.dataset.uuid === uuid);
+            const current =
+              Number(member.system.props.Fortune ?? 0);
 
-            entry?.querySelector(".v6-dash-pc-fortune")?.click();
-          };
-			
+            if (current >= 10) return;
+
+            await member.update({
+              "system.props.Fortune":
+                Math.min(10, current + 1)
+            });
+          };			
           instrument.appendChild(fortuneBank);
         }
         monitor.appendChild(instrument);
