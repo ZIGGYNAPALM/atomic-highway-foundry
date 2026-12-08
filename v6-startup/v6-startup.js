@@ -6112,6 +6112,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.style.gap = "6px";
 
         const memberName = doc.createElement("span");
+        memberName.classList.add("v6-dash-pc-name");		  
         memberName.textContent = member.name;
 
         memberName.style.cursor = "pointer";
