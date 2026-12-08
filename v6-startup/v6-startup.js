@@ -5673,6 +5673,23 @@ Hooks.on("updateActor", updatedActor => {
       updatedActor,
       ".v6-party-nonlethal-bar"
     );	  
+    /* V6 PARTY MONITOR — LIVE FORTUNE SYNC */
+
+    const fortuneLights =
+      instrument.querySelectorAll(".v6-party-fortune-light");
+
+    fortuneLights.forEach((light, i) => {
+
+      const src =
+        i < Number(props.Fortune ?? 0)
+          ? "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-on.png"
+          : "https://assets.forge-vtt.com/63ec62869bf9f3de79fd12c0/atomic-highway/Fortune/fortune-off.png";
+
+      if (light.src !== src) {
+        light.src = src;
+      }
+
+    });	  
   }
 	
   for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry, .v6-dash-vehicle-entry")) {
@@ -6539,7 +6556,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "repeat(5, 48px)";
           fortuneBank.style.gap = "5px";
           fortuneBank.style.width = "260px";
-          fortuneBank.style.margin = "14px auto 0";
+          fortuneBank.style.margin = "24px auto 0";
           fortuneBank.style.zoom = "0.4";
 
           for (let i = 0; i < 10; i++) {
