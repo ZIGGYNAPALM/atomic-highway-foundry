@@ -5673,7 +5673,7 @@ Hooks.on("updateActor", updatedActor => {
       updatedActor,
       ".v6-party-nonlethal-bar"
     );	  
-    /* V6 PARTY MONITOR — LIVE FORTUNE SYNC  */
+    /* V6 PARTY MONITOR — LIVE FORTUNE SYNC */
 
     const fortuneLights =
       instrument.querySelectorAll(".v6-party-fortune-light");
@@ -6490,7 +6490,22 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           member,
           ".v6-party-health-needle"
         );
-		  
+        /* V6 PARTY MONITOR — HEALTH INTERFACE */
+
+        gauge.style.cursor = "pointer";
+        gauge.title = "Open Health Interface";
+
+        gauge.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (!game.user.isGM) return;
+
+          await v6OpenHealthDialog(
+            member,
+            app.element
+          );
+        };		  
         instrument.appendChild(gauge);		
 
         /* V6 PARTY MONITOR — HEALTH ODOMETER */
