@@ -6181,7 +6181,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "eligible combatants"
           );
 
-                    console.table(
+          const initiativeResults =
             combatants.map(member => {
               const props =
                 member.actor.system?.props ?? {};
@@ -6270,7 +6270,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                   : ""
               };
             })
-          );
+          ;
+
+          console.table(initiativeResults);
 
 
           return;
