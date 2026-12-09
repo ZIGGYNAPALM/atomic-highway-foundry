@@ -6274,6 +6274,88 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
           console.table(initiativeResults);
 
+          /* V6 INITIATIVE — COMBATANT REGISTRATION */
+
+          if (initiativeResults.length === 0) {
+            ui.notifications.warn(
+              "No eligible combatants."
+            );
+            return;
+          }
+
+          if (app._v6RegisteringCombatants) return;
+
+          app._v6RegisteringCombatants = true;
+
+          try {
+
+            let combat = game.combat;
+
+            if (combat && combat.round > 0) {
+              ui.notifications.warn(
+                "Combat is already in progress."
+              );
+              return;
+            }
+
+            const pending = [];
+
+            const registered = new Set(
+              Array.from(combat?.combatants ?? [])
+                .map(c =>
+                  c.getFlag("world", "v6DashEntryId")
+                )
+                .filter(Boolean)
+            );
+
+            for (const result of initiativeResults) {
+
+              if (registered.has(result.ID)) continue;
+
+              const member = await fromUuid(result.UUID);
+
+              if (!member ||
+                  member.documentName !== "Actor") {
+                continue;
+              }
+
+              pending.push({
+                actorId: member.id,
+                name: result.Name,
+                flags: {
+                  world: {
+                    v6DashEntryId: result.ID,
+                    v6DashEntryType: result.Type
+                  }
+                }
+              });
+
+              registered.add(result.ID);
+            }
+
+            if (pending.length > 0) {
+
+              if (!combat) {
+                combat =
+                  await CONFIG.Combat.documentClass.create({
+                    name: "V6 Encounter"
+                  });
+              }
+
+              await combat.createEmbeddedDocuments(
+                "Combatant",
+                pending
+              );
+            }
+
+            console.log(
+              "V6 INITIATIVE — Registered:",
+              pending.length
+            );
+
+          } finally {
+            app._v6RegisteringCombatants = false;
+          }			
 
           return;
         }
