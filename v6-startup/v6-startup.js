@@ -6105,7 +6105,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         if (!game.user.isGM) return;
 
         /* V6 INITIATIVE — PRIMARY CLICK */
-        if (!event.altKey) {
+        if (!event.shiftKey) {
           console.log(
             "V6 INITIATIVE — ROLL REQUESTED",
             v6GetInitiativeMethod()
