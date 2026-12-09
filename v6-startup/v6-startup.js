@@ -6554,7 +6554,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         odometer.style.columnGap = "3px";
         odometer.style.alignItems = "center";
         odometer.style.width = "162px";
-        odometer.style.margin = "-110px auto 0";
+        odometer.style.margin = "-78px auto 0";
         odometer.style.zoom = "0.7";
 
         const drumKeys = [
