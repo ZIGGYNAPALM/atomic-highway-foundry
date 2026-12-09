@@ -6091,6 +6091,69 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 	  
     /* V6 GM DASH — PC DROP */
 
+    /* V6 GM DASH — INITIATIVE BUTTON */
+
+    const initiativeButton =
+      app.element?.querySelector('[data-key="DASHINIT"]');
+
+    if (initiativeButton) {
+
+      initiativeButton.onclick = async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (!game.user.isGM) return;
+
+        const current = v6GetInitiativeMethod();
+
+        await v6RenderDialogFromSheet(app.element, {
+          window: {
+            title: "Initiative Configuration"
+          },
+          content: `
+            <p>Select Initiative Method:</p>
+
+            <label>
+              <input type="radio"
+                     name="v6-initiative-method"
+                     value="standard"
+                     ${current === "standard" ? "checked" : ""}>
+              Standard Initiative
+            </label>
+
+            <p></p>
+
+            <label>
+              <input type="radio"
+                     name="v6-initiative-method"
+                     value="randomized"
+                     ${current === "randomized" ? "checked" : ""}>
+              Randomized Initiative
+            </label>
+          `,
+          buttons: [
+            {
+              action: "save",
+              label: "Save",
+              callback: async (event, button, dialog) => {
+
+                const selected =
+                  dialog.element.querySelector(
+                    'input[name="v6-initiative-method"]:checked'
+                  )?.value;
+
+                await v6SetInitiativeMethod(selected);
+              }
+            },
+            {
+              action: "cancel",
+              label: "Cancel"
+            }
+          ]
+        });
+      };
+    }
+	  
     const pcBox =
       app.element?.querySelector('[data-key="DASHPC"]');
 
