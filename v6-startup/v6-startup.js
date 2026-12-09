@@ -6088,6 +6088,70 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         method
       );
     };
+
+    /* V6 GM DASH — INITIATIVE COMBATANT COLLECTION */
+
+    const v6CollectInitiativeCombatants = async () => {
+
+      const combatants = [];
+
+      const rosters = [
+        {
+          type: "PC",
+          entries: actor.getFlag("world", "v6DashPCs") ?? [],
+          excluded: actor.getFlag("world", "v6DashPCExcluded") ?? []
+        },
+        {
+          type: "NPC",
+          entries: actor.getFlag("world", "v6DashNPCs") ?? [],
+          excluded: actor.getFlag("world", "v6DashNPCExcluded") ?? []
+        }
+      ];
+
+      for (const roster of rosters) {
+
+        for (const uuid of roster.entries) {
+
+          if (roster.excluded.includes(uuid)) continue;
+
+          const member = await fromUuid(uuid);
+
+          if (!member) continue;
+
+          combatants.push({
+            id: uuid,
+            uuid: uuid,
+            name: member.name,
+            type: roster.type,
+            actor: member
+          });
+        }
+      }
+
+      const minors =
+        actor.getFlag("world", "v6DashMinors") ?? [];
+
+      for (const saved of minors) {
+
+        if (saved.excluded) continue;
+
+        const member = await fromUuid(saved.uuid);
+
+        if (!member) continue;
+
+        combatants.push({
+          id: saved.id,
+          uuid: saved.uuid,
+          name: saved.number == null
+            ? `${member.name} (Legacy)`
+            : `${member.name} ${saved.number}`,
+          type: "Minor",
+          actor: member
+        });
+      }
+
+      return combatants;
+    };
 	  
     /* V6 GM DASH — PC DROP */
 
