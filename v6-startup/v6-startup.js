@@ -6200,7 +6200,26 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                 ID: member.id,
                 UUID: member.uuid
               };
-            }).sort((a, b) => b.Nimbleness - a.Nimbleness)
+            }).sort((a, b) => {
+
+              const nimblenessDifference =
+                b.Nimbleness - a.Nimbleness;
+
+              if (nimblenessDifference !== 0) {
+                return nimblenessDifference;
+              }
+
+              /* V6 INITIATIVE — MAJOR BEFORE MINOR */
+
+              const aMinor = a.Type === "Minor";
+              const bMinor = b.Type === "Minor";
+
+              if (aMinor !== bMinor) {
+                return aMinor ? 1 : -1;
+              }
+
+              return 0;
+            })
           );
 
           return;
