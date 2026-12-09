@@ -6440,7 +6440,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         name.style.position = "relative";
         name.style.zIndex = "5";
         name.style.cursor = "pointer";
-        name.title = "Open Actor Sheet";
+		  
+        /* V6 PARTY MONITOR — NAME ALIGNMENT */
+        name.style.whiteSpace = "nowrap";
+        name.style.overflow = "hidden";
+        name.style.textOverflow = "ellipsis";
+        name.style.height = "18px";
+        name.style.lineHeight = "18px";
+        name.title = `${member.name} — Open Actor Sheet`;
 
         name.onclick = (event) => {
           event.preventDefault();
