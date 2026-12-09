@@ -6251,10 +6251,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                 return aPC ? -1 : 1;
               }
               return 0;
-            })
-          );
-            }).map((member, index, ordered) => {
-/* V6 INITIATIVE — SIMULTANEOUS ACTIONS */
+             }).map((member, index, ordered) => {
+              /* V6 INITIATIVE — SIMULTANEOUS ACTIONS */
 
               if (v6GetInitiativeMethod() !== "randomized") {
                 return member;
@@ -6272,6 +6270,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                   : ""
               };
             })
+          );
 
 
           return;
