@@ -6215,7 +6215,18 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                 UUID: member.uuid
               };
             }).sort((a, b) => {
+/* V6 INITIATIVE — RANDOMIZED SORTING */
 
+              if (v6GetInitiativeMethod() === "randomized") {
+                const totalDifference =
+                  b.Total - a.Total;
+
+                if (totalDifference !== 0) {
+                  return totalDifference;
+                }
+
+                return b.Nimbleness - a.Nimbleness;
+              }
               const nimblenessDifference =
                 b.Nimbleness - a.Nimbleness;
 
