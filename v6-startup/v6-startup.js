@@ -6417,7 +6417,17 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         instrument.classList.add("v6-dash-party-instrument");
         instrument.dataset.uuid = uuid;
 
-        instrument.style.flex = "1 1 0";
+        /* V6 PARTY MONITOR — PROPORTIONAL SCALING */
+
+        const instrumentScale = Math.min(
+          1,
+          monitor.clientWidth /
+            (Math.max(1, savedUuids.length) * 150)
+        );
+
+        instrument.style.flex = "0 0 140px";
+        instrument.style.width = "140px";
+        instrument.style.zoom = String(instrumentScale);
         instrument.style.minWidth = "0";
         instrument.style.textAlign = "center";
 
