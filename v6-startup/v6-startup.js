@@ -6200,7 +6200,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                 ID: member.id,
                 UUID: member.uuid
               };
-            })
+            }).sort((a, b) => b.Nimbleness - a.Nimbleness)
           );
 
           return;
