@@ -6297,7 +6297,42 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               );
               return;
             }
+            /* V6 INITIATIVE — ROSTER RECONCILIATION */
 
+            if (combat) {
+
+              const eligibleIds = new Set(
+                initiativeResults.map(result => result.ID)
+              );
+
+              const obsolete = Array.from(combat.combatants)
+                .filter(c => {
+
+                  const entryId = c.getFlag(
+                    "world",
+                    "v6DashEntryId"
+                  );
+
+                  return entryId &&
+                    !eligibleIds.has(entryId);
+
+                })
+                .map(c => c.id);
+
+              if (obsolete.length > 0) {
+
+                await combat.deleteEmbeddedDocuments(
+                  "Combatant",
+                  obsolete
+                );
+
+                console.log(
+                  "V6 INITIATIVE — Removed:",
+                  obsolete.length
+                );
+
+              }
+            }
             const pending = [];
 
             const registered = new Set(
