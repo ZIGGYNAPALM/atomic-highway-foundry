@@ -6104,6 +6104,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         if (!game.user.isGM) return;
 
+        /* V6 INITIATIVE — PRIMARY CLICK */
+        if (!event.altKey) {
+          console.log(
+            "V6 INITIATIVE — ROLL REQUESTED",
+            v6GetInitiativeMethod()
+          );
+          return;
+        }
+		  
         const current = v6GetInitiativeMethod();
 
         await v6RenderDialogFromSheet(app.element, {
