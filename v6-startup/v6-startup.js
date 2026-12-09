@@ -6555,7 +6555,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         odometer.style.alignItems = "center";
         odometer.style.width = "162px";
         odometer.style.margin = "-110px auto 0";
-        odometer.style.zoom = "0.5";
+        odometer.style.zoom = "0.7";
 
         const drumKeys = [
           "HEALTHODO100",
