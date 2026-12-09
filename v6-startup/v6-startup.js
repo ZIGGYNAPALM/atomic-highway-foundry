@@ -6064,6 +6064,31 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       }
     }
 
+    /* V6 GM DASH — INITIATIVE CONFIGURATION */
+
+    const v6GetInitiativeMethod = () => {
+      return actor.getFlag(
+        "world",
+        "v6DashInitiativeMethod"
+      ) === "randomized"
+        ? "randomized"
+        : "standard";
+    };
+
+    const v6SetInitiativeMethod = async (method) => {
+      if (!game.user.isGM) return;
+
+      if (!["standard", "randomized"].includes(method)) {
+        return;
+      }
+
+      await actor.setFlag(
+        "world",
+        "v6DashInitiativeMethod",
+        method
+      );
+    };
+	  
     /* V6 GM DASH — PC DROP */
 
     const pcBox =
