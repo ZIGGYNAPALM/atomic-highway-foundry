@@ -6217,7 +6217,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               if (aMinor !== bMinor) {
                 return aMinor ? 1 : -1;
               }
+/* V6 INITIATIVE — PC BEFORE NPC */
 
+              const aPC = a.Type === "PC";
+              const bPC = b.Type === "PC";
+
+              if (aPC !== bPC) {
+                return aPC ? -1 : 1;
+              }
               return 0;
             })
           );
