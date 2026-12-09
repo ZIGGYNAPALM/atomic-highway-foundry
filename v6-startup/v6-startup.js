@@ -6191,12 +6191,26 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                   key => key.toLowerCase() === "nimbleness"
                 );
 
+              const nimbleness =
+                Number(props[nimblenessKey] ?? NaN);
+
+              /* V6 INITIATIVE — RANDOMIZED DICE */
+
+              const randomized =
+                v6GetInitiativeMethod() === "randomized";
+
+              const die = randomized
+                ? Math.floor(Math.random() * 6) + 1
+                : null;
+
               return {
                 Name: member.name,
                 Type: member.type,
-                Nimbleness: Number(
-                  props[nimblenessKey] ?? NaN
-                ),
+                Nimbleness: nimbleness,
+                ...(randomized ? {
+                  Die: die,
+                  Total: nimbleness + die
+                } : {}),
                 ID: member.id,
                 UUID: member.uuid
               };
