@@ -6181,13 +6181,26 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "eligible combatants"
           );
 
-          console.table(
-            combatants.map(member => ({
-              Name: member.name,
-              Type: member.type,
-              ID: member.id,
-              UUID: member.uuid
-            }))
+                    console.table(
+            combatants.map(member => {
+              const props =
+                member.actor.system?.props ?? {};
+
+              const nimblenessKey =
+                Object.keys(props).find(
+                  key => key.toLowerCase() === "nimbleness"
+                );
+
+              return {
+                Name: member.name,
+                Type: member.type,
+                Nimbleness: Number(
+                  props[nimblenessKey] ?? NaN
+                ),
+                ID: member.id,
+                UUID: member.uuid
+              };
+            })
           );
 
           return;
