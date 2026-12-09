@@ -6253,6 +6253,26 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               return 0;
             })
           );
+            }).map((member, index, ordered) => {
+/* V6 INITIATIVE — SIMULTANEOUS ACTIONS */
+
+              if (v6GetInitiativeMethod() !== "randomized") {
+                return member;
+              }
+
+              const tied = ordered.filter(other =>
+                other.Total === member.Total &&
+                other.Nimbleness === member.Nimbleness
+              );
+
+              return {
+                ...member,
+                Simultaneous: tied.length > 1
+                  ? "YES"
+                  : ""
+              };
+            })
+
 
           return;
         }
