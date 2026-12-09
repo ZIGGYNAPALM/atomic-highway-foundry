@@ -6170,10 +6170,26 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         /* V6 INITIATIVE — PRIMARY CLICK */
         if (!event.shiftKey) {
+          
+          const combatants =
+            await v6CollectInitiativeCombatants();
+
           console.log(
-            "V6 INITIATIVE — ROLL REQUESTED",
-            v6GetInitiativeMethod()
+            "V6 INITIATIVE —",
+            v6GetInitiativeMethod(),
+            combatants.length,
+            "eligible combatants"
           );
+
+          console.table(
+            combatants.map(member => ({
+              Name: member.name,
+              Type: member.type,
+              ID: member.id,
+              UUID: member.uuid
+            }))
+          );
+
           return;
         }
 		  
