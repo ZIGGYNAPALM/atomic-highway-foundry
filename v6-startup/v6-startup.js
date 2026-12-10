@@ -8427,6 +8427,28 @@ foundry.documents.Combat.prototype._sortCombatants =
       return normalSort;
     }
 
+    /* V6 COMBAT — DASH TURN ORDER */
+
+    const aOrder =
+      a.getFlag("world", "v6DashTurnOrder");
+
+    const bOrder =
+      b.getFlag("world", "v6DashTurnOrder");
+
+    const aDash =
+      Number.isInteger(aOrder) && aOrder >= 0;
+
+    const bDash =
+      Number.isInteger(bOrder) && bOrder >= 0;
+
+    if (aDash && bDash) {
+      return aOrder - bOrder;
+    }
+
+    if (aDash !== bDash) {
+      return aDash ? -1 : 1;
+    }
+	  
     const aMinor =
       a.actor?.system?.props?.Minor === true;
 
