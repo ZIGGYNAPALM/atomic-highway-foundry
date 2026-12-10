@@ -7804,6 +7804,24 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.appendChild(excludeBox);
         entry.appendChild(memberName);
+        /* V6 GM DASH — MINOR VISIBILITY CONTROL */
+
+        const visibilityButton = doc.createElement("span");
+
+        visibilityButton.classList.add(
+          "v6-dash-minor-visibility"
+        );
+
+        visibilityButton.innerHTML =
+          '<i class="fas fa-eye"></i>';
+
+        visibilityButton.title =
+          "Toggle encounter visibility";
+
+        visibilityButton.style.cursor = "pointer";
+        visibilityButton.style.flexShrink = "0";
+
+        entry.appendChild(visibilityButton);		  
         entry.appendChild(removeButton);
 
         list.appendChild(entry);
