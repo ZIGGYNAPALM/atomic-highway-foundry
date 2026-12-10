@@ -6441,6 +6441,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
                 if (!Number.isFinite(score)) continue;
 
+                const result = initiativeResults.find(
+                  r => r.ID === entryId
+                );
+
+                const simultaneousGroup =
+                  result?.Simultaneous === "YES"
+                    ? `${result.Total}-${result.Nimbleness}`
+                    : null;
+
                 updates.push({
                   _id: combatant.id,
                   initiative: score,
@@ -6449,7 +6458,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                       v6DashTurnOrder:
                         initiativeResults.findIndex(
                           result => result.ID === entryId
-                        )
+                        ),
+                      v6DashSimultaneousGroup:
+                        simultaneousGroup
                     }
                   }
                 });
