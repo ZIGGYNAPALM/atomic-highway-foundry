@@ -6415,6 +6415,53 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               );
             }
 
+            /* V6 INITIATIVE — SCORE ASSIGNMENT */
+
+            if (combat) {
+
+              const scores = new Map(
+                initiativeResults.map(result => [
+                  result.ID,
+                  result.Total ?? result.Nimbleness
+                ])
+              );
+
+              const updates = [];
+
+              for (const combatant of combat.combatants) {
+
+                const entryId = combatant.getFlag(
+                  "world",
+                  "v6DashEntryId"
+                );
+
+                if (!scores.has(entryId)) continue;
+
+                const score = Number(scores.get(entryId));
+
+                if (!Number.isFinite(score)) continue;
+
+                updates.push({
+                  _id: combatant.id,
+                  initiative: score
+                });
+              }
+
+              if (updates.length > 0) {
+
+                await combat.updateEmbeddedDocuments(
+                  "Combatant",
+                  updates
+                );
+
+              }
+
+              console.log(
+                "V6 INITIATIVE — Scores assigned:",
+                updates.length
+              );
+            }
+			  
             console.log(
               "V6 INITIATIVE — Registered:",
               pending.length
