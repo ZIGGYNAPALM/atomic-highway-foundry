@@ -6276,7 +6276,10 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
           /* V6 INITIATIVE — COMBATANT REGISTRATION */
 
-          if (initiativeResults.length === 0) {
+          if (
+            initiativeResults.length === 0 &&
+            !game.combat
+          ) {
             ui.notifications.warn(
               "No eligible combatants."
             );
