@@ -6357,6 +6357,35 @@ Hooks.on("renderApplicationV2", async (app, element) => {
                 continue;
               }
 
+              /* V6 INITIATIVE — ADOPT MANUAL COMBATANT */
+
+              if (combat && result.Type !== "Minor") {
+
+                const existing = Array.from(combat.combatants)
+                  .find(c =>
+                    c.actorId === member.id &&
+                    !c.tokenId &&
+                    !c.getFlag("world", "v6DashEntryId")
+                  );
+
+                if (existing) {
+
+                  await existing.update({
+                    "flags.world.v6DashEntryId": result.ID,
+                    "flags.world.v6DashEntryType": result.Type
+                  });
+
+                  registered.add(result.ID);
+
+                  console.log(
+                    "V6 INITIATIVE — Adopted:",
+                    result.Name
+                  );
+
+                  continue;
+                }
+              }
+				
               pending.push({
                 actorId: member.id,
                 name: result.Name,
