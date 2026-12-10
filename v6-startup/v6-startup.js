@@ -6443,7 +6443,11 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
                 updates.push({
                   _id: combatant.id,
-                  initiative: score
+                  initiative: score,
+                  "flags.world.v6DashTurnOrder":
+                    initiativeResults.findIndex(
+                      result => result.ID === entryId
+                    )
                 });
               }
 
