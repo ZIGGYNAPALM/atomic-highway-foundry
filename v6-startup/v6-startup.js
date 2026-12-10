@@ -7396,7 +7396,25 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.appendChild(excludeBox);
         entry.appendChild(memberName);
+        /* V6 GM DASH — NPC VISIBILITY CONTROL */
 
+        const visibilityButton = doc.createElement("span");
+
+        visibilityButton.classList.add(
+          "v6-dash-npc-visibility"
+        );
+
+        visibilityButton.innerHTML =
+          '<i class="fas fa-eye"></i>';
+
+        visibilityButton.title =
+          "Toggle encounter visibility";
+
+        visibilityButton.style.cursor = "pointer";
+        visibilityButton.style.flexShrink = "0";
+
+        entry.appendChild(visibilityButton);
+		  
         /* V6 GM DASH — NPC HEALTH CONTROL */
 
         const healthDisplay = doc.createElement("span");
