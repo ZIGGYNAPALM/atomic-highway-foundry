@@ -8884,4 +8884,88 @@ Hooks.on("renderApplicationV2", (app, element) => {
         );
     }
 });
+/* =========================================
+   V6 COMBAT — SIMULTANEOUS GROUP INDICATORS
+   ========================================= */
 
+Hooks.on("renderCombatTracker", (app, html) => {
+
+  const root = html instanceof HTMLElement
+    ? html
+    : html?.[0];
+
+  if (!root) return;
+
+  const combat = app.viewed ?? game.combat;
+
+  if (!combat) return;
+
+  const rows = root.querySelectorAll(
+    "li.combatant[data-combatant-id]"
+  );
+
+  let previousGroup = null;
+
+  for (const row of rows) {
+
+    const combatant = combat.combatants.get(
+      row.dataset.combatantId
+    );
+
+    const group = combatant?.getFlag(
+      "world",
+      "v6DashSimultaneousGroup"
+    );
+
+    if (row.dataset.v6SimultaneousDecorated) {
+
+      row.style.removeProperty("border-left");
+      row.style.removeProperty("margin-top");
+
+      delete row.dataset.v6SimultaneousDecorated;
+    }
+
+    row.querySelectorAll(
+      ".v6-simultaneous-label"
+    ).forEach(label => label.remove());
+
+    if (group) {
+
+      row.dataset.v6SimultaneousDecorated = "true";
+
+      row.style.borderLeft =
+        "4px solid #d99b35";
+
+      if (previousGroup &&
+          group !== previousGroup) {
+
+        row.style.marginTop = "5px";
+      }
+
+      if (group !== previousGroup) {
+
+        const label = document.createElement("div");
+
+        label.className =
+          "v6-simultaneous-label";
+
+        label.textContent =
+          "⚡ SIMULTANEOUS";
+
+        label.style.cssText = `
+          color: #d99b35;
+          font-size: 10px;
+          font-weight: bold;
+          letter-spacing: 0.5px;
+          line-height: 14px;
+          pointer-events: none;
+        `;
+
+        row.querySelector(".token-name")
+          ?.prepend(label);
+      }
+    }
+
+    previousGroup = group ?? null;
+  }
+});
