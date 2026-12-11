@@ -6400,6 +6400,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               pending.push({
                 actorId: member.id,
                 name: result.Name,
+                hidden: result.Hidden === true,
                 flags: {
                   world: {
                     v6DashEntryId: result.ID,
