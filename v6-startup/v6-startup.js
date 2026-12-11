@@ -6206,6 +6206,17 @@ Hooks.on("renderApplicationV2", async (app, element) => {
               return {
                 Name: member.name,
                 Type: member.type,
+                Hidden: member.type === "NPC"
+                  ? (actor.getFlag(
+                      "world", "v6DashNPCHidden"
+                    ) ?? []).includes(member.uuid)
+                  : member.type === "Minor"
+                    ? (actor.getFlag(
+                        "world", "v6DashMinors"
+                      ) ?? []).find(
+                        item => item.id === member.id
+                      )?.hidden === true
+                    : false,				  
                 Nimbleness: nimbleness,
                 ...(randomized ? {
                   Die: die,
