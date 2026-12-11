@@ -7842,6 +7842,29 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         visibilityButton.style.cursor = "pointer";
         visibilityButton.style.flexShrink = "0";
 
+        visibilityButton.dataset.hidden = "false";
+
+        visibilityButton.onclick = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (!game.user.isGM) return;
+
+          const hidden =
+            visibilityButton.dataset.hidden !== "true";
+
+          visibilityButton.dataset.hidden =
+            String(hidden);
+
+          visibilityButton.innerHTML = hidden
+            ? '<i class="fas fa-eye-slash"></i>'
+            : '<i class="fas fa-eye"></i>';
+
+          visibilityButton.title = hidden
+            ? "Hidden from players"
+            : "Visible to players";
+        };
+		  
         entry.appendChild(visibilityButton);		  
         entry.appendChild(removeButton);
 
