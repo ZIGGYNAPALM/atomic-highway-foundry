@@ -7412,16 +7412,11 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         visibilityButton.style.cursor = "pointer";
         visibilityButton.style.flexShrink = "0";
-        visibilityButton.dataset.hidden = "false";
+                const v6RefreshVisibility = () => {
 
-        visibilityButton.onclick = (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-
-          if (!game.user.isGM) return;
-
-          const hidden =
-            visibilityButton.dataset.hidden !== "true";
+          const hidden = (
+            actor.getFlag("world", "v6DashNPCHidden") ?? []
+          ).includes(uuid);
 
           visibilityButton.dataset.hidden =
             String(hidden);
@@ -7433,6 +7428,38 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           visibilityButton.title = hidden
             ? "Hidden from players"
             : "Visible to players";
+        };
+
+        v6RefreshVisibility();
+
+        visibilityButton.onclick = async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (!game.user.isGM) return;
+          if (app._v6NPCVisibilitySaving) return;
+
+          app._v6NPCVisibilitySaving = true;
+
+          try {
+            const current =
+              actor.getFlag("world", "v6DashNPCHidden") ?? [];
+
+            const updated = current.includes(uuid)
+              ? current.filter(id => id !== uuid)
+              : [...new Set([...current, uuid])];
+
+            await actor.setFlag(
+              "world",
+              "v6DashNPCHidden",
+              updated
+            );
+
+            v6RefreshVisibility();
+
+          } finally {
+            app._v6NPCVisibilitySaving = false;
+          }
         };
         entry.appendChild(visibilityButton);
 		  
