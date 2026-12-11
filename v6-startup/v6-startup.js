@@ -7360,7 +7360,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
             "v6DashNPCExcluded",
             excluded.filter(id => id !== uuid)
           );
-          await v6RenderDashNPCs();
+          const hidden =
+            actor.getFlag("world", "v6DashNPCHidden") ?? [];
+
+          await actor.setFlag(
+            "world",
+            "v6DashNPCHidden",
+            hidden.filter(id => id !== uuid)
+          );
+			await v6RenderDashNPCs();
         };
 
         const excludeBox = doc.createElement("input");
