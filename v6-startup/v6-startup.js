@@ -9063,6 +9063,33 @@ Hooks.on("renderCombatTracker", (app, html) => {
     "li.combatant[data-combatant-id]"
   );
 
+  /* V6 COMBAT — SIMULTANEOUS VISIBILITY */
+
+  const visibleGroupCounts = new Map();
+
+  for (const row of rows) {
+
+    const combatant = combat.combatants.get(
+      row.dataset.combatantId
+    );
+
+    if (!combatant) continue;
+
+    if (!game.user.isGM && combatant.hidden) continue;
+
+    const group = combatant.getFlag(
+      "world",
+      "v6DashSimultaneousGroup"
+    );
+
+    if (!group) continue;
+
+    visibleGroupCounts.set(
+      group,
+      (visibleGroupCounts.get(group) ?? 0) + 1
+    );
+  }
+	
   let previousGroup = null;
 
   for (const row of rows) {
@@ -9071,10 +9098,16 @@ Hooks.on("renderCombatTracker", (app, html) => {
       row.dataset.combatantId
     );
 
-    const group = combatant?.getFlag(
+        const rawGroup = combatant?.getFlag(
       "world",
       "v6DashSimultaneousGroup"
     );
+
+    const group = (
+      rawGroup &&
+      (game.user.isGM || !combatant?.hidden) &&
+      (visibleGroupCounts.get(rawGroup) ?? 0) >= 2
+    ) ? rawGroup : null;
 
     if (row.dataset.v6SimultaneousDecorated) {
 
