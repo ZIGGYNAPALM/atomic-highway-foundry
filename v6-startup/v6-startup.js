@@ -8456,6 +8456,8 @@ async function v6AddActorToCombat(actor) {
 
 v6CombatAddsInProgress.add(actor.id);
 	
+  try {	
+	  
   const characterTemplate =
     game.actors.getName("Character");
 
@@ -8495,8 +8497,6 @@ v6CombatAddsInProgress.add(actor.id);
   return;
 }
 
-
-  try {
 
   await combat.createEmbeddedDocuments(
     "Combatant",
