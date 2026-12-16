@@ -2,7 +2,46 @@
    V6 STARTUP
    Health Dial + Garage + Stable Automation
    ========================================= */
+/* =========================================
+   V6 COMBAT — END GRAPPLE CONTEXT MENU
+   ========================================= */
 
+Hooks.on(
+  "getCombatTrackerContextOptions",
+  (app, menuItems) => {
+
+    const getCombatant = li =>
+      app.viewed?.combatants.get(
+        li.dataset.combatantId
+      );
+
+    menuItems.push({
+
+      label: "End Grapple",
+
+      icon: "fa-solid fa-link-slash",
+
+      visible: li =>
+        game.user.isGM &&
+        Boolean(
+          getCombatant(li)?.getFlag(
+            "world", "v6Grapple"
+          )
+        ),
+
+      onClick: (event, li) => {
+        const combatant = getCombatant(li);
+
+        if (!game.user.isGM || !combatant) return;
+
+        ui.notifications.info(
+          `End Grapple TEST: ${combatant.name}`
+        );
+      }
+
+    });
+  }
+);
 Hooks.once("ready", async () => {
 
   console.log("V6 STARTUP — SORK");
