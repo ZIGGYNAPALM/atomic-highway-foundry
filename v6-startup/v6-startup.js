@@ -9139,6 +9139,81 @@ Hooks.on("renderApplicationV2", (app, element) => {
     }
 });
 /* =========================================
+   V6 COMBAT — GRAPPLE INDICATORS
+   ========================================= */
+
+Hooks.on("renderCombatTracker", (app, html) => {
+
+  const root = html instanceof HTMLElement
+    ? html
+    : html?.[0];
+
+  if (!root) return;
+
+  const combat = app.viewed ?? game.combat;
+
+  if (!combat) return;
+
+  const rows = root.querySelectorAll(
+    "li.combatant[data-combatant-id]"
+  );
+
+  for (const row of rows) {
+
+    row.querySelectorAll(".v6-grapple-label")
+      .forEach(label => label.remove());
+
+    const combatant = combat.combatants.get(
+      row.dataset.combatantId
+    );
+
+    const grapple = combatant?.getFlag(
+      "world", "v6Grapple"
+    );
+
+    if (!grapple) continue;
+
+    const partner = combat.combatants.get(
+      grapple.partnerId
+    );
+
+    if (!partner) continue;
+
+    if (!game.user.isGM &&
+        (combatant.hidden || partner.hidden)) {
+      continue;
+    }
+
+    const label = document.createElement("div");
+
+    label.className = "v6-grapple-label";
+
+    label.style.cssText = `
+      color: #d99b35;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 14px;
+      pointer-events: none;
+    `;
+
+    const icon = document.createElement("i");
+
+    icon.className = "fa-solid fa-link";
+    icon.style.marginRight = "4px";
+
+    label.append(icon);
+
+    label.append(
+      grapple.role === "grappler"
+        ? `Grappling ${partner.name}`
+        : `Grappled by ${partner.name}`
+    );
+
+    row.querySelector(".token-name")
+      ?.append(label);
+  }
+});
+/* =========================================
    V6 COMBAT — SIMULTANEOUS GROUP INDICATORS
    ========================================= */
 
