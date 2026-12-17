@@ -5026,7 +5026,112 @@ function v6ArmUnarmedCombat() {
 
       event.preventDefault();
       event.stopPropagation();
+      /* =========================================
+         V6 UNARMED — GRAPPLE CONTEXT MENU
+         ========================================= */
 
+      const combat = game.combat;
+
+      const combatants = combat
+        ? combat.combatants.filter(
+            c => c.actorId === actor.id
+          )
+        : [];
+
+      const combatant = combatants.length === 1
+        ? combatants[0]
+        : null;
+
+      const grapple = combatant?.getFlag(
+        "world", "v6Grapple"
+      );
+
+      if (grapple) {
+
+        const partner = combat.combatants.get(
+          grapple.partnerId
+        );
+
+        const partnerName =
+          partner &&
+          (game.user.isGM || !partner.hidden)
+            ? partner.name
+            : "Opponent";
+
+        const isGrappler =
+          grapple.role === "grappler";
+
+        const status = isGrappler
+          ? `Grappling ${partnerName}`
+          : `Grappled by ${partnerName}`;
+
+        const statusElement =
+          document.createElement("div");
+
+        statusElement.textContent = status;
+
+        const actions = isGrappler
+          ? [
+              ["maintain", "MAINTAIN GRIP"],
+              ["bearhug", "BEAR HUG"],
+              ["slam", "SLAM"],
+              ["release", "RELEASE"]
+            ]
+          : [
+              ["escape", "BREAK FREE"],
+              ["kick", "KICK"],
+              ["headbutt", "HEADBUTT"]
+            ];
+
+        await v6RenderDialogFromSheet(
+          sheet,
+          {
+            window: {
+              title:
+                `${actor.name}: Grapple`
+            },
+
+            content: `
+              <div style="
+                padding:12px;
+                text-align:center;
+              ">
+                <h3 style="color:#d99b35;">
+                  <i class="fa-solid fa-link"></i>
+                  ${statusElement.innerHTML}
+                </h3>
+                Choose a grapple maneuver.
+              </div>
+            `,
+
+            buttons: [
+              ...actions.map(([action, label]) => ({
+                action,
+                label,
+
+                callback: async () => {
+                  console.log(
+                    "V6 GRAPPLE ACTION — SORK",
+                    actor.name,
+                    action
+                  );
+
+                  ui.notifications.info(
+                    `${label} — Interface test`
+                  );
+                }
+              })),
+
+              {
+                action: "cancel",
+                label: "CANCEL"
+              }
+            ]
+          }
+        );
+
+        return;
+      }
       await v6RenderDialogFromSheet(
         sheet,
         {
