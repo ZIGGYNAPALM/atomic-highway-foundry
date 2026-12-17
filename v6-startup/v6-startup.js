@@ -56,7 +56,25 @@ Hooks.on(
           );
           return;
         }
+        /* V6 GRAPPLE — DELIBERATE RELEASE MARKER */
 
+        const resistanceMessage =
+          game.messages.get(
+            relationship.resistanceMessageId
+          );
+
+        if (!resistanceMessage) {
+          ui.notifications.warn(
+            "GRAPPLE — Original resistance card not found."
+          );
+          return;
+        }
+
+        await resistanceMessage.setFlag(
+          "world",
+          "v6GrappleEnded",
+          true
+        );
         await combat.updateEmbeddedDocuments(
           "Combatant",
           [combatant, partner].map(c => ({
