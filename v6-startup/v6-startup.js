@@ -29,14 +29,52 @@ Hooks.on(
           )
         ),
 
-      onClick: (event, li) => {
-        const combatant = getCombatant(li);
+      onClick: async (event, li) => {
 
-        if (!game.user.isGM || !combatant) return;
+        const combatant = getCombatant(li);
+        const combat = app.viewed;
+
+        if (!game.user.isGM || !combatant || !combat) return;
+
+        const relationship =
+          combatant.getFlag("world", "v6Grapple");
+
+        if (!relationship) return;
+
+        const partner =
+          combat.combatants.get(relationship.partnerId);
+
+        const partnerRelationship =
+          partner?.getFlag("world", "v6Grapple");
+
+        if (
+          !partner ||
+          partnerRelationship?.partnerId !== combatant.id
+        ) {
+          ui.notifications.warn(
+            "GRAPPLE — Relationship mismatch."
+          );
+          return;
+        }
+
+        await combat.updateEmbeddedDocuments(
+          "Combatant",
+          [combatant, partner].map(c => ({
+            _id: c.id,
+            flags: {
+              world: {
+                v6Grapple:
+                  new foundry.data.operators.ForcedDeletion()
+              }
+            }
+          }))
+        );
 
         ui.notifications.info(
-          `End Grapple TEST: ${combatant.name}`
+          `GRAPPLE ENDED — ${combatant.name} / ${partner.name}`
         );
+
+        console.log("V6 END GRAPPLE — SORK");
       }
 
     });
