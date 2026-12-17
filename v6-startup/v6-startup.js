@@ -70,10 +70,15 @@ Hooks.on(
           return;
         }
 
-        await resistanceMessage.unsetFlag(
-          "world",
-          "v6GrappleCorrection"
-        );
+        await resistanceMessage.update({
+          flags: {
+            world: {
+              v6GrappleEnded: true,
+              v6GrappleCorrection:
+                new foundry.data.operators.ForcedDeletion()
+            }
+          }
+        });
 		  
         await combat.updateEmbeddedDocuments(
           "Combatant",
