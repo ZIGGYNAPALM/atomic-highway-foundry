@@ -63,22 +63,17 @@ Hooks.on(
             relationship.resistanceMessageId
           );
 
-        if (!resistanceMessage) {
-          ui.notifications.warn(
-            "GRAPPLE — Original resistance card not found."
-          );
-          return;
-        }
-
-        await resistanceMessage.update({
-          flags: {
-            world: {
-              v6GrappleEnded: true,
-              v6GrappleCorrection:
-                new foundry.data.operators.ForcedDeletion()
+        if (resistanceMessage) {
+          await resistanceMessage.update({
+            flags: {
+              world: {
+                v6GrappleEnded: true,
+                v6GrappleCorrection:
+                  new foundry.data.operators.ForcedDeletion()
+              }
             }
-          }
-        });
+          });
+        }
 		  
         await combat.updateEmbeddedDocuments(
           "Combatant",
