@@ -70,11 +70,11 @@ Hooks.on(
           return;
         }
 
-        await resistanceMessage.setFlag(
+        await resistanceMessage.unsetFlag(
           "world",
-          "v6GrappleEnded",
-          true
+          "v6GrappleCorrection"
         );
+		  
         await combat.updateEmbeddedDocuments(
           "Combatant",
           [combatant, partner].map(c => ({
