@@ -5167,7 +5167,7 @@ function v6ArmUnarmedCombat() {
    * as the attack Attribute.
    */
   const rollStrike =
-    async attributeKey => {
+    async (attributeKey, attackType = "UNARMED STRIKE") => {
 
       const resolvedAttributeKey =
         Object.keys(currentProps).find(
@@ -5265,7 +5265,7 @@ function v6ArmUnarmedCombat() {
         autoSuccesses,
 
         name:
-          "UNARMED STRIKE",
+          attackType,
 
         skill,
 
