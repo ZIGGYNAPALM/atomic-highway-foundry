@@ -5171,7 +5171,12 @@ await rollEngine.execute({
     visibleParticipants ? combatant.id : "",
 
   grappleDefenderId:
-    visibleParticipants ? opponent.id : ""
+    visibleParticipants ? opponent.id : "",
+
+  grappleRelationshipId:
+    visibleParticipants
+      ? currentGrapple.resistanceMessageId
+      : ""
 });
 
   return;
