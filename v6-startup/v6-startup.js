@@ -5110,6 +5110,36 @@ function v6ArmUnarmedCombat() {
                 label,
 
                 callback: async () => {
+if (action === "escape") {
+
+  const props = actor.system.props;
+
+  const muscle = Number(props.Muscle ?? 0);
+  const brawl = Number(props.Brawl ?? 0);
+
+  if (muscle <= 0) {
+    ui.notifications.warn("Invalid Muscle value.");
+    return;
+  }
+
+  const rollEngine =
+    game.macros.getName("V6 Roll Engine");
+
+  if (!rollEngine) {
+    ui.notifications.error("V6 Roll Engine not found.");
+    return;
+  }
+
+  await rollEngine.execute({
+    name: "BREAK FREE",
+    pool: muscle,
+    skill: brawl,
+    props: props,
+    actorId: actor.id
+  });
+
+  return;
+}
                   console.log(
                     "V6 GRAPPLE ACTION — SORK",
                     actor.name,
