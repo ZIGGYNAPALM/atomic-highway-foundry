@@ -5287,18 +5287,46 @@ function v6ArmUnarmedCombat() {
     sheet,
     {
       window: {
-        title:
-          `${actor.name}: Unarmed Strike`
+        title: `${actor.name}: Unarmed Strike`
       },
 
       content: `
-        <div
-          style="
-            padding:10px;
-            text-align:center;
-          "
-        >
+        <div style="padding:12px;text-align:center;">
+
+          <h3 style="color:#d99b35;">
+            Choose Attack Type
+          </h3>
+
+          <div style="
+            display:flex;
+            justify-content:center;
+            gap:15px;
+            margin:12px 0 20px;
+          ">
+            <label>
+              <input type="radio"
+                name="v6-strike-type"
+                value="PUNCH" checked>
+              PUNCH
+            </label>
+
+            <label>
+              <input type="radio"
+                name="v6-strike-type"
+                value="KICK">
+              KICK
+            </label>
+
+            <label>
+              <input type="radio"
+                name="v6-strike-type"
+                value="HEADBUTT">
+              HEADBUTT
+            </label>
+          </div>
+
           Choose the Attribute used to attack.
+
         </div>
       `,
 
@@ -5307,10 +5335,13 @@ function v6ArmUnarmedCombat() {
           action: "muscle",
           label: "MUSCLE + BRAWL",
 
-          callback: async () => {
-            await rollStrike(
-              "Muscle"
-            );
+          callback: async (event, button, dialog) => {
+            const attackType =
+              dialog.element.querySelector(
+                'input[name="v6-strike-type"]:checked'
+              )?.value ?? "PUNCH";
+
+            await rollStrike("Muscle", attackType);
           }
         },
 
@@ -5318,10 +5349,13 @@ function v6ArmUnarmedCombat() {
           action: "nimbleness",
           label: "NIMBLENESS + BRAWL",
 
-          callback: async () => {
-            await rollStrike(
-              "Nimbleness"
-            );
+          callback: async (event, button, dialog) => {
+            const attackType =
+              dialog.element.querySelector(
+                'input[name="v6-strike-type"]:checked'
+              )?.value ?? "PUNCH";
+
+            await rollStrike("Nimbleness", attackType);
           }
         },
 
