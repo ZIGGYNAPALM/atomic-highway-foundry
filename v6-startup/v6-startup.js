@@ -5130,13 +5130,49 @@ if (action === "escape") {
     return;
   }
 
-  await rollEngine.execute({
-    name: "BREAK FREE",
-    pool: muscle,
-    skill: brawl,
-    props: props,
-    actorId: actor.id
-  });
+const currentGrapple =
+  combatant.getFlag("world", "v6Grapple");
+
+const opponent =
+  combat.combatants.get(currentGrapple?.partnerId);
+
+const reciprocal =
+  opponent?.getFlag("world", "v6Grapple");
+
+if (
+  game.combat?.id !== combat.id ||
+  currentGrapple?.role !== "grappled" ||
+  !opponent ||
+  reciprocal?.role !== "grappler" ||
+  reciprocal.partnerId !== combatant.id ||
+  reciprocal.resistanceMessageId !==
+    currentGrapple.resistanceMessageId
+) {
+  ui.notifications.warn(
+    "BREAK FREE — Grapple relationship no longer valid."
+  );
+  return;
+}
+
+const visibleParticipants =
+  !combatant.hidden && !opponent.hidden;
+
+await rollEngine.execute({
+  name: "BREAK FREE",
+  pool: muscle,
+  skill: brawl,
+  props: props,
+  actorId: actor.id,
+
+  grappleCombatId:
+    visibleParticipants ? combat.id : "",
+
+  grappleAttackerId:
+    visibleParticipants ? combatant.id : "",
+
+  grappleDefenderId:
+    visibleParticipants ? opponent.id : ""
+});
 
   return;
 }
