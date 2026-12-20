@@ -5176,6 +5176,36 @@ if (action === "maintain") {
   console.log("V6 MAINTAIN GRIP — SORK");
 
   return;
+}	
+/* V6 GRAPPLE — VOLUNTARY RELEASE */
+
+if (action === "release") {
+
+  const activeGM = game.users.activeGM;
+
+  if (!activeGM) {
+    ui.notifications.warn(
+      "RELEASE — An active GM is required."
+    );
+    return;
+  }
+
+  await ChatMessage.create({
+    speaker: { alias: "Combat" },
+    whisper: [activeGM.id],
+    content: "Processing grapple release.",
+    flags: {
+      world: {
+        v6ReleaseRequest: {
+          combatId: combat.id,
+          holderId: combatant.id,
+          relationshipId: grapple.resistanceMessageId
+        }
+      }
+    }
+  });
+
+  return;
 }					
 if (action === "escape") {
 
@@ -9607,4 +9637,131 @@ Hooks.on("renderCombatTracker", (app, html) => {
 
     previousGroup = group ?? null;
   }
+});
+/* =========================================
+   V6 GRAPPLE — RELEASE HANDLER
+   ========================================= */
+
+Hooks.on("createChatMessage", async message => {
+
+  if (
+    !game.user.isGM ||
+    game.users.activeGM?.id !== game.user.id
+  ) return;
+
+  const request = message.getFlag(
+    "world", "v6ReleaseRequest"
+  );
+
+  if (!request) return;
+
+  try {
+
+    const combat = game.combat;
+
+    if (combat?.id !== request.combatId) return;
+
+    const holder = combat.combatants.get(
+      request.holderId
+    );
+
+    if (!holder?.actor || !message.author) return;
+
+    if (
+      !message.author.isGM &&
+      !holder.actor.testUserPermission(
+        message.author, "OWNER"
+      )
+    ) return;
+
+    const relationship = holder.getFlag(
+      "world", "v6Grapple"
+    );
+
+    const opponent = combat.combatants.get(
+      relationship?.partnerId
+    );
+
+    const reciprocal = opponent?.getFlag(
+      "world", "v6Grapple"
+    );
+
+    if (
+      relationship?.role !== "grappler" ||
+      reciprocal?.role !== "grappled" ||
+      reciprocal.partnerId !== holder.id ||
+      !request.relationshipId ||
+      relationship.resistanceMessageId !==
+        request.relationshipId ||
+      reciprocal.resistanceMessageId !==
+        request.relationshipId
+    ) return;
+
+    const resistanceMessage = game.messages.get(
+      request.relationshipId
+    );
+
+    if (resistanceMessage) {
+
+      await resistanceMessage.update({
+        flags: {
+          world: {
+            v6GrappleEnded: true,
+            v6GrappleCorrection:
+              new foundry.data.operators.ForcedDeletion()
+          }
+        }
+      });
+
+    }
+
+    await combat.updateEmbeddedDocuments(
+      "Combatant",
+      [holder, opponent].map(c => ({
+        _id: c.id,
+        flags: {
+          world: {
+            v6Grapple:
+              new foundry.data.operators.ForcedDeletion()
+          }
+        }
+      }))
+    );
+
+    const description = document.createElement("div");
+
+    description.textContent =
+      holder.hidden || opponent.hidden
+        ? "Grapple released."
+        : `${holder.name} releases ${opponent.name}.`;
+
+    await ChatMessage.create({
+      speaker: holder.hidden
+        ? { alias: "Combat" }
+        : ChatMessage.getSpeaker({
+            actor: holder.actor
+          }),
+      content: `
+        <div style="text-align:center;">
+          <h3 style="color:#d99b35;">
+            <i class="fa-solid fa-link-slash"></i>
+            RELEASE
+          </h3>
+          ${description.innerHTML}
+          <hr>
+          No roll required.
+        </div>
+      `
+    });
+
+    await message.delete();
+
+    console.log("V6 VOLUNTARY RELEASE — SORK");
+
+  } catch (error) {
+
+    console.error("V6 RELEASE ERROR", error);
+
+  }
+
 });
