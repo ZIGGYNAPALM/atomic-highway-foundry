@@ -5110,6 +5110,73 @@ function v6ArmUnarmedCombat() {
                 label,
 
                 callback: async () => {
+/* V6 GRAPPLE — MAINTAIN GRIP */
+
+if (action === "maintain") {
+
+  const currentCombat = game.combat;
+
+  const holder = currentCombat?.combatants.get(
+    combatant.id
+  );
+
+  const relationship = holder?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  const opponent = currentCombat?.combatants.get(
+    relationship?.partnerId
+  );
+
+  const reciprocal = opponent?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  if (
+    currentCombat?.id !== combat.id ||
+    relationship?.role !== "grappler" ||
+    reciprocal?.role !== "grappled" ||
+    reciprocal.partnerId !== holder.id ||
+    !relationship.resistanceMessageId ||
+    reciprocal.resistanceMessageId !==
+      relationship.resistanceMessageId ||
+    relationship.resistanceMessageId !==
+      grapple.resistanceMessageId
+  ) {
+    ui.notifications.warn(
+      "MAINTAIN GRIP — Grapple no longer valid."
+    );
+    return;
+  }
+
+  const description = document.createElement("div");
+
+  description.textContent =
+    holder.hidden || opponent.hidden
+      ? "Grapple maintained."
+      : `${holder.name} maintains grip on ${opponent.name}.`;
+
+  await ChatMessage.create({
+    speaker: holder.hidden
+      ? { alias: "Combat" }
+      : ChatMessage.getSpeaker({ actor }),
+    content: `
+      <div style="text-align:center;">
+        <h3 style="color:#d99b35;">
+          <i class="fa-solid fa-link"></i>
+          MAINTAIN GRIP
+        </h3>
+        ${description.innerHTML}
+        <hr>
+        Action — No roll required.
+      </div>
+    `
+  });
+
+  console.log("V6 MAINTAIN GRIP — SORK");
+
+  return;
+}					
 if (action === "escape") {
 
   const props = actor.system.props;
