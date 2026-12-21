@@ -5177,6 +5177,102 @@ if (action === "maintain") {
 
   return;
 }	
+/* V6 GRAPPLE — BEAR HUG */
+
+if (action === "bearhug") {
+
+  const currentCombat = game.combat;
+
+  const holder = currentCombat?.combatants.get(
+    combatant.id
+  );
+
+  const relationship = holder?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  const opponent = currentCombat?.combatants.get(
+    relationship?.partnerId
+  );
+
+  const reciprocal = opponent?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  if (
+    currentCombat?.id !== combat.id ||
+    relationship?.role !== "grappler" ||
+    reciprocal?.role !== "grappled" ||
+    reciprocal.partnerId !== holder.id ||
+    !relationship.resistanceMessageId ||
+    reciprocal.resistanceMessageId !==
+      relationship.resistanceMessageId ||
+    relationship.resistanceMessageId !==
+      grapple.resistanceMessageId
+  ) {
+    ui.notifications.warn(
+      "BEAR HUG — Grapple no longer valid."
+    );
+    return;
+  }
+
+  const muscle = Number(
+    holder.actor?.system.props?.Muscle
+  );
+
+  const opponentMuscle = Number(
+    opponent.actor?.system.props?.Muscle
+  );
+
+  if (
+    !Number.isFinite(muscle) ||
+    !Number.isFinite(opponentMuscle) ||
+    muscle <= 0 ||
+    opponentMuscle <= 0
+  ) {
+    ui.notifications.warn(
+      "BEAR HUG — Invalid Muscle value."
+    );
+    return;
+  }
+
+  if (muscle <= opponentMuscle) {
+    ui.notifications.warn(
+      "BEAR HUG — Opponent is too strong."
+    );
+    return;
+  }
+
+  const description = document.createElement("div");
+
+  description.textContent =
+    holder.hidden || opponent.hidden
+      ? "Bear hug successful."
+      : `${holder.name} crushes ${opponent.name} in a bear hug.`;
+
+  await ChatMessage.create({
+    speaker: holder.hidden
+      ? { alias: "Combat" }
+      : ChatMessage.getSpeaker({ actor }),
+    content: `
+      <div style="text-align:center;">
+        <h3 style="color:#d99b35;">
+          <i class="fa-solid fa-link"></i>
+          BEAR HUG
+        </h3>
+        ${description.innerHTML}
+        <hr>
+        <strong>Damage: ${muscle} N</strong>
+        <hr>
+        Action — No roll required.
+      </div>
+    `
+  });
+
+  console.log("V6 BEAR HUG — SORK");
+
+  return;
+}					
 /* V6 GRAPPLE — VOLUNTARY RELEASE */
 
 if (action === "release") {
