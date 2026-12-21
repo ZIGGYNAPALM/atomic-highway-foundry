@@ -5275,7 +5275,7 @@ if (action === "bearhug") {
 }					
 /* V6 GRAPPLE — VOLUNTARY RELEASE */
 
-if (action === "release") {
+if (action === "release" || action === "slam") {
 
   const activeGM = game.users.activeGM;
 
@@ -5295,7 +5295,8 @@ if (action === "release") {
         v6ReleaseRequest: {
           combatId: combat.id,
           holderId: combatant.id,
-          relationshipId: grapple.resistanceMessageId
+relationshipId: grapple.resistanceMessageId,
+maneuver: action
         }
       }
     }
@@ -9792,7 +9793,28 @@ Hooks.on("createChatMessage", async message => {
       reciprocal.resistanceMessageId !==
         request.relationshipId
     ) return;
+/* V6 SLAM — DAMAGE AND PRONE */
 
+const isSlam = request.maneuver === "slam";
+
+const slamDamage = Number(
+  holder.actor?.system.props?.Muscle
+);
+
+if (isSlam) {
+
+  if (!Number.isFinite(slamDamage) || slamDamage <= 0) {
+    ui.notifications.warn(
+      "SLAM — Invalid Muscle value."
+    );
+    return;
+  }
+
+  await opponent.actor.update({
+    "system.props.PRONE": true
+  });
+
+}
     const resistanceMessage = game.messages.get(
       request.relationshipId
     );
@@ -9826,10 +9848,12 @@ Hooks.on("createChatMessage", async message => {
 
     const description = document.createElement("div");
 
-    description.textContent =
-      holder.hidden || opponent.hidden
-        ? "Grapple released."
-        : `${holder.name} releases ${opponent.name}.`;
+description.textContent =
+  holder.hidden || opponent.hidden
+    ? (isSlam ? "Slam successful." : "Grapple released.")
+    : (isSlam
+        ? `${holder.name} slams ${opponent.name}.`
+        : `${holder.name} releases ${opponent.name}.`);
 
     await ChatMessage.create({
       speaker: holder.hidden
@@ -9841,11 +9865,17 @@ Hooks.on("createChatMessage", async message => {
         <div style="text-align:center;">
           <h3 style="color:#d99b35;">
             <i class="fa-solid fa-link-slash"></i>
-            RELEASE
+${isSlam ? "SLAM" : "RELEASE"}
           </h3>
           ${description.innerHTML}
           <hr>
-          No roll required.
+${isSlam
+  ? `<strong>Damage: ${slamDamage} N</strong>
+     <hr>
+     Opponent is Prone.
+     <hr>
+     Action — No roll required.`
+  : "No roll required."}
         </div>
       `
     });
