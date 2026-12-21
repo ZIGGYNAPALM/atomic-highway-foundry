@@ -5303,6 +5303,105 @@ maneuver: action
   });
 
   return;
+}	
+/* V6 GRAPPLE — KICK / HEADBUTT */
+
+if (action === "kick" || action === "headbutt") {
+
+  const currentCombat = game.combat;
+
+  const attacker = currentCombat?.combatants.get(
+    combatant.id
+  );
+
+  const relationship = attacker?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  const opponent = currentCombat?.combatants.get(
+    relationship?.partnerId
+  );
+
+  const reciprocal = opponent?.getFlag(
+    "world", "v6Grapple"
+  );
+
+  if (
+    currentCombat?.id !== combat.id ||
+    relationship?.role !== "grappled" ||
+    reciprocal?.role !== "grappler" ||
+    reciprocal.partnerId !== attacker.id ||
+    !relationship.resistanceMessageId ||
+    reciprocal.resistanceMessageId !==
+      relationship.resistanceMessageId ||
+    relationship.resistanceMessageId !==
+      grapple.resistanceMessageId
+  ) {
+    ui.notifications.warn(
+      "GRAPPLED STRIKE — Grapple no longer valid."
+    );
+    return;
+  }
+
+  const props = actor.system.props;
+
+  const nimbleness = Number(props.Nimbleness ?? 0);
+  const muscle = Number(props.Muscle ?? 0);
+  const brawl = Number(props.Brawl ?? 0);
+
+  if (
+    !Number.isFinite(nimbleness) ||
+    !Number.isFinite(muscle) ||
+    nimbleness <= 0 ||
+    muscle <= 0
+  ) {
+    ui.notifications.warn(
+      "GRAPPLED STRIKE — Invalid attribute."
+    );
+    return;
+  }
+
+  const rollEngine =
+    game.macros.getName("V6 Roll Engine");
+
+  if (!rollEngine) {
+    ui.notifications.error(
+      "V6 Roll Engine not found."
+    );
+    return;
+  }
+
+  const visibleParticipants =
+    !attacker.hidden && !opponent.hidden;
+
+  await rollEngine.execute({
+    name: action === "kick"
+      ? "GRAPPLED KICK"
+      : "GRAPPLED HEADBUTT",
+
+    pool: nimbleness,
+    skill: brawl,
+    baseDamage: muscle,
+    damageType: "N",
+    props: props,
+    actorId: actor.id,
+
+    grappleCombatId:
+      visibleParticipants ? combat.id : "",
+
+    grappleAttackerId:
+      visibleParticipants ? attacker.id : "",
+
+    grappleDefenderId:
+      visibleParticipants ? opponent.id : "",
+
+    grappleRelationshipId:
+      visibleParticipants
+        ? relationship.resistanceMessageId
+        : ""
+  });
+
+  return;
 }					
 if (action === "escape") {
 
