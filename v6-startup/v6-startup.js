@@ -10028,9 +10028,25 @@ if (isSlam) {
     return;
   }
 
-  await opponent.actor.update({
-    "system.props.PRONE": true
-  });
+  if (
+    opponent.getFlag("world", "v6DashEntryType") === "Minor"
+  ) {
+
+    await opponent.unsetFlag(
+      "world", "v6MinorBalanceSource"
+    );
+
+    await opponent.setFlag(
+      "world", "v6Prone", true
+    );
+
+  } else {
+
+    await opponent.actor.update({
+      "system.props.PRONE": true
+    });
+
+  }
 
 }
     const resistanceMessage = game.messages.get(
