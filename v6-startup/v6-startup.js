@@ -6148,9 +6148,34 @@ callback: async () => {
           {
             action: "dodge",
             label: "DODGE",
-            callback: () => {
-              console.log("V6 DEFEND — DODGE");
-            }
+            callback: async () => {
+
+  const props = actor.system.props;
+
+  const skill = Math.max(
+    Number(props.Athletics ?? 0),
+    Number(props.Brawl ?? 0),
+    Number(props.Melee ?? 0)
+  );
+
+  const rollEngine =
+    game.macros.getName("V6 Roll Engine");
+
+  if (!rollEngine) {
+    ui.notifications.error(
+      "V6 Roll Engine macro not found."
+    );
+    return;
+  }
+
+  await rollEngine.execute({
+    pool: Number(props.Nimbleness ?? 0),
+    name: "DODGE",
+    skill,
+    props,
+    actorId: actor.id
+  });
+}
           },
           {
             action: "cancel",
