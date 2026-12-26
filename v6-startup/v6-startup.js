@@ -9759,6 +9759,38 @@ Hooks.on("renderApplicationV2", (app, element) => {
     }
 });
 /* =========================================
+   V6 COMBAT — REACTION STATE
+   ========================================= */
+
+globalThis.v6GetReactionState = function (combatant) {
+
+  if (!combatant?.actor || !combatant.combat) {
+    return null;
+  }
+
+  const round = combatant.combat.round;
+
+  const maximum = Math.max(
+    0,
+    Number(combatant.actor.system?.props?.Notice ?? 0)
+  );
+
+  const stored =
+    combatant.getFlag("world", "v6Reactions");
+
+  const spent =
+    stored?.round === round
+      ? Math.max(0, Number(stored.spent ?? 0))
+      : 0;
+
+  return {
+    round,
+    maximum,
+    spent,
+    remaining: Math.max(0, maximum - spent)
+  };
+};
+/* =========================================
    V6 COMBAT — GRAPPLE INDICATORS
    ========================================= */
 
