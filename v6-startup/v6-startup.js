@@ -6058,17 +6058,50 @@ await rollEngine.execute({
 }
             },
 
-            {
-              action: "block",
-			  label: "DEFEND",
+           {
+  action: "block",
+  label: "DEFEND",
 
-              callback: async () => {
-                console.log(
-                  "V6 UNARMED: BLOCK",
-                  actor.name
-                );
-              }
-            },
+  callback: async () => {
+
+    await v6RenderDialogFromSheet(
+      sheet,
+      {
+        window: {
+          title: `${actor.name}: Defend`
+        },
+
+        content: `
+          <div style="padding:12px;text-align:center;">
+            <strong>SELECT DEFENSIVE REACTION</strong>
+            <p>Block an unarmed attack or dodge.</p>
+          </div>
+        `,
+
+        buttons: [
+          {
+            action: "block",
+            label: "BLOCK",
+            callback: () => {
+              console.log("V6 DEFEND — BLOCK");
+            }
+          },
+          {
+            action: "dodge",
+            label: "DODGE",
+            callback: () => {
+              console.log("V6 DEFEND — DODGE");
+            }
+          },
+          {
+            action: "cancel",
+            label: "CANCEL"
+          }
+        ]
+      }
+    );
+  }
+},
 
             {
               action: "cancel",
