@@ -6060,7 +6060,7 @@ await rollEngine.execute({
 
             {
               action: "block",
-              label: "BLOCK",
+			  label: "DEFEND",
 
               callback: async () => {
                 console.log(
