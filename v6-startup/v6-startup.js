@@ -9717,6 +9717,123 @@ Hooks.on("renderCombatTracker", (app, html) => {
   }
 });
 /* =========================================
+   V6 COMBAT — MINOR PRONE INDICATORS
+   ========================================= */
+
+Hooks.on("renderCombatTracker", (app, html) => {
+
+  const root = html instanceof HTMLElement
+    ? html
+    : html?.[0];
+
+  if (!root) return;
+
+  const combat = app.viewed ?? game.combat;
+
+  if (!combat) return;
+
+  const rows = root.querySelectorAll(
+    "li.combatant[data-combatant-id]"
+  );
+
+  for (const row of rows) {
+
+    row.querySelectorAll(".v6-minor-prone")
+      .forEach(label => label.remove());
+
+    const combatant = combat.combatants.get(
+      row.dataset.combatantId
+    );
+
+    if (!combatant) continue;
+
+    if (
+      combatant.getFlag(
+        "world", "v6DashEntryType"
+      ) !== "Minor"
+    ) continue;
+
+    if (!game.user.isGM && combatant.hidden)
+      continue;
+
+    const prone =
+      combatant.getFlag("world", "v6Prone") === true;
+
+    if (!game.user.isGM && !prone)
+      continue;
+
+    const label = document.createElement(
+      game.user.isGM ? "button" : "div"
+    );
+
+    label.className = "v6-minor-prone";
+
+    label.textContent = prone
+      ? "▼ PRONE"
+      : "○ PRONE";
+
+    label.style.cssText = `
+      display: block;
+      width: fit-content;
+      color: ${prone ? "#d99b35" : "#888"};
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 14px;
+      background: transparent;
+      border: none;
+      padding: 0 4px;
+      margin: 0;
+      cursor: ${game.user.isGM ? "pointer" : "default"};
+    `;
+
+    if (game.user.isGM) {
+
+      label.type = "button";
+
+      label.title = prone
+        ? "Clear PRONE"
+        : "Set PRONE";
+
+      label.addEventListener("click", async event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (!game.user.isGM) return;
+
+        label.disabled = true;
+
+        try {
+
+          await combatant.setFlag(
+            "world",
+            "v6Prone",
+            combatant.getFlag(
+              "world", "v6Prone"
+            ) !== true
+          );
+
+          app.render();
+
+        } catch (error) {
+
+          console.error(
+            "V6 MINOR PRONE TOGGLE ERROR:",
+            error
+          );
+
+        } finally {
+
+          label.disabled = false;
+        }
+      });
+    }
+
+    row.querySelector(".token-name")
+      ?.append(label);
+  }
+});
+/* =========================================
    V6 COMBAT — SIMULTANEOUS GROUP INDICATORS
    ========================================= */
 
