@@ -6082,9 +6082,68 @@ await rollEngine.execute({
           {
             action: "block",
             label: "BLOCK",
-            callback: () => {
-              console.log("V6 DEFEND — BLOCK");
-            }
+callback: async () => {
+
+  const rollBlock = async (attributeKey) => {
+
+    const props = actor.system.props;
+
+    const rollEngine =
+      game.macros.getName("V6 Roll Engine");
+
+    if (!rollEngine) {
+      ui.notifications.error(
+        "V6 Roll Engine macro not found."
+      );
+      return;
+    }
+
+    await rollEngine.execute({
+      pool: Number(props[attributeKey] ?? 0),
+      name: "BLOCK",
+      skill: Number(props.Brawl ?? 0),
+      props,
+      actorId: actor.id
+    });
+  };
+
+  await v6RenderDialogFromSheet(
+    sheet,
+    {
+      window: {
+        title: `${actor.name}: Block`
+      },
+
+      content: `
+        <div style="padding:12px;text-align:center;">
+          <strong>SELECT BLOCK ATTRIBUTE</strong>
+          <p>Muscle or Nimbleness + Brawl</p>
+        </div>
+      `,
+
+      buttons: [
+        {
+          action: "muscle",
+          label: "MUSCLE + BRAWL",
+          callback: async () => {
+            await rollBlock("Muscle");
+          }
+        },
+        {
+          action: "nimbleness",
+          label: "NIMBLENESS + BRAWL",
+          callback: async () => {
+            await rollBlock("Nimbleness");
+          }
+        },
+        {
+          action: "cancel",
+          label: "CANCEL"
+        }
+      ]
+    }
+  );
+}
           },
           {
             action: "dodge",
