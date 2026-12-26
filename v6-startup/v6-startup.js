@@ -9804,7 +9804,9 @@ Hooks.on("renderCombatTracker", (app, html) => {
         label.disabled = true;
 
         try {
-
+await combatant.unsetFlag(
+  "world", "v6MinorBalanceSource"
+);
           await combatant.setFlag(
             "world",
             "v6Prone",
