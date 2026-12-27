@@ -9791,6 +9791,34 @@ globalThis.v6GetReactionState = function (combatant) {
   };
 };
 /* =========================================
+   V6 COMBAT — SPEND REACTION
+   ========================================= */
+
+globalThis.v6SpendReaction = async function (combatant) {
+
+  const state = v6GetReactionState(combatant);
+
+  if (!state) return false;
+
+  if (state.remaining <= 0) {
+    ui.notifications.warn(
+      `${combatant.name} — REACTIONS EXHAUSTED`
+    );
+    return false;
+  }
+
+  await combatant.setFlag(
+    "world",
+    "v6Reactions",
+    {
+      round: state.round,
+      spent: state.spent + 1
+    }
+  );
+
+  return true;
+};
+/* =========================================
    V6 COMBAT — GRAPPLE INDICATORS
    ========================================= */
 
