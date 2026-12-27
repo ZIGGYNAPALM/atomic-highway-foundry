@@ -6063,7 +6063,46 @@ await rollEngine.execute({
   label: "DEFEND",
 
   callback: async () => {
+const reactionCombatant = game.combat?.started
+  ? game.combat.combatants.find(c => c.actorId === actor.id)
+  : null;
 
+const reactionState = reactionCombatant
+  ? v6GetReactionState(reactionCombatant)
+  : null;
+
+const reactionLights = reactionState ? `
+  <div style="text-align:center; padding:8px;">
+    <div style="display:flex; justify-content:center;
+                gap:8px; margin-bottom:6px;">
+      ${Array.from(
+        { length: reactionState.maximum },
+        (_, i) => `
+          <span style="
+            display:inline-block;
+            width:22px;
+            height:22px;
+            border-radius:50%;
+            border:3px solid #555;
+            background:${i < reactionState.remaining
+              ? "radial-gradient(circle at 35% 30%, #fff0b0, #ffb52a 45%, #a65a00)"
+              : "radial-gradient(circle at 35% 30%, #655039, #302619)"};
+            box-shadow:${i < reactionState.remaining
+              ? "0 0 9px #ffb52a"
+              : "inset 0 0 5px #000"};
+          "></span>
+        `
+      ).join("")}
+    </div>
+    <strong style="color:#d99b35;">
+      ${reactionState.remaining} / ${reactionState.maximum}
+      REACTIONS REMAINING
+    </strong>
+    ${reactionState.remaining === 0
+      ? '<p style="color:#d44;"><strong>REACTIONS EXHAUSTED</strong></p>'
+      : ""}
+  </div>
+` : "";
     await v6RenderDialogFromSheet(
       sheet,
       {
@@ -6073,7 +6112,8 @@ await rollEngine.execute({
 
         content: `
           <div style="padding:12px;text-align:center;">
-            <strong>SELECT DEFENSIVE REACTION</strong>
+		<strong>SELECT DEFENSIVE REACTION</strong>
+		${reactionLights}
             <p>Block an unarmed attack or dodge.</p>
           </div>
         `,
