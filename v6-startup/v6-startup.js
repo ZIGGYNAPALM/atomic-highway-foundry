@@ -9786,6 +9786,29 @@ this.render();
 
 });
 /* =========================================
+   V6 COMBAT — DEFEAT STATUS REFRESH
+   ========================================= */
+
+Hooks.on("createActiveEffect", (effect) => {
+  if (
+    effect.statuses?.has(
+      CONFIG.specialStatusEffects.DEFEATED
+    )
+  ) {
+    ui.combat.render();
+  }
+});
+
+Hooks.on("deleteActiveEffect", (effect) => {
+  if (
+    effect.statuses?.has(
+      CONFIG.specialStatusEffects.DEFEATED
+    )
+  ) {
+    ui.combat.render();
+  }
+});
+/* =========================================
    V6 COMBAT — REACTION STATE
    ========================================= */
 
