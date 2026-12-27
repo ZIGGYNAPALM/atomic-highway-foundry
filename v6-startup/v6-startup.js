@@ -9780,7 +9780,8 @@ Hooks.once("ready", () => {
         });
       }
 
-      return original.call(this, combatant);
+await original.call(this, combatant);
+this.render();
     };
 
 });
