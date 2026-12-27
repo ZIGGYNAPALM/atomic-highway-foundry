@@ -9759,6 +9759,32 @@ Hooks.on("renderApplicationV2", (app, element) => {
     }
 });
 /* =========================================
+   V6 COMBAT — INDEPENDENT MINOR DEFEAT
+   ========================================= */
+
+Hooks.once("ready", () => {
+
+  const proto = ui.combat.constructor.prototype;
+  const original = proto._onToggleDefeatedStatus;
+
+  proto._onToggleDefeatedStatus =
+    async function (combatant) {
+
+      if (
+        combatant.getFlag(
+          "world", "v6DashEntryType"
+        ) === "Minor"
+      ) {
+        return combatant.update({
+          defeated: !combatant.defeated
+        });
+      }
+
+      return original.call(this, combatant);
+    };
+
+});
+/* =========================================
    V6 COMBAT — REACTION STATE
    ========================================= */
 
