@@ -6063,8 +6063,12 @@ await rollEngine.execute({
   label: "DEFEND",
 
   callback: async () => {
-const reactionCombatant = game.combat?.started
-  ? game.combat.combatants.find(c => c.actorId === actor.id)
+const reactionCandidates = game.combat?.started
+  ? game.combat.combatants.filter(c => c.actorId === actor.id)
+  : [];
+
+const reactionCombatant = reactionCandidates.length === 1
+  ? reactionCandidates[0]
   : null;
 
 const reactionState = reactionCombatant
