@@ -2769,7 +2769,11 @@ callback: async (event, button, dialog) => {
                   await actor.update({
                     "system.props.PERSISTENTTYPE": type,
                     "system.props.PERSISTENTDMG": damage,
-                    "system.props.PERSISTENTDURATION": duration
+                   	"system.props.PERSISTENTDURATION": duration,
+					"system.props.PERSISTENTINDEFINITE":
+  					dialog.element.querySelector(
+    				"#v6hi-persistent-indefinite"
+  					)?.checked ?? true
                   });
                 }
               },
