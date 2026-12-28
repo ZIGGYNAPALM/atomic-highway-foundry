@@ -2416,7 +2416,8 @@ async function v6OpenHealthDialog(actor, sheet) {
   const persistentType = props.PERSISTENTTYPE ?? "blank";
   const persistentDmg = Number(props.PERSISTENTDMG ?? 0);
   const persistentDuration = Number(props.PERSISTENTDURATION ?? 0);
-
+const persistentIndefinite =
+  props.PERSISTENTINDEFINITE ?? true;
   const vehicleTemplate = game.actors.getName("Vehicle");
 
   const isVehicle =
@@ -2723,6 +2724,16 @@ callback: async (event, button, dialog) => {
                     style="width: 80px; text-align:center;"
                   >
                 </div>
+                <div style="margin: 12px 0;">
+                  <label>
+                    <input
+                      id="v6hi-persistent-indefinite"
+                      type="checkbox"
+                      ${persistentIndefinite ? "checked" : ""}
+                    >
+                    <strong>Until cleared</strong>
+                  </label>
+                </div>				
               </div>
             `,
 
