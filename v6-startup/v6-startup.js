@@ -2785,8 +2785,9 @@ callback: async (event, button, dialog) => {
                 callback: async () => {
                   await actor.update({
                     "system.props.PERSISTENTTYPE": "blank",
-                    "system.props.PERSISTENTDMG": 0,
-                    "system.props.PERSISTENTDURATION": 0
+					"system.props.PERSISTENTDMG": 0,
+					"system.props.PERSISTENTDURATION": 0,
+					"system.props.PERSISTENTINDEFINITE": true
                   });
                 }
               },
