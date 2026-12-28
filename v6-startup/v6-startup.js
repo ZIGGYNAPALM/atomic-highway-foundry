@@ -9869,6 +9869,75 @@ Hooks.on("deleteActiveEffect", (effect) => {
   }
 });
 /* =========================================
+   V6 COMBAT — CONTINUING DAMAGE
+   ========================================= */
+
+Hooks.on("updateCombat", async (combat, changed) => {
+
+  if (
+    !game.user.isGM ||
+    game.users.activeGM?.id !== game.user.id
+  ) return;
+
+  if (!combat.started) return;
+  if (!("turn" in changed || "round" in changed)) return;
+
+  const combatant = combat.combatant;
+  const actor = combatant?.actor;
+  const props = actor?.system?.props;
+
+  if (!props) return;
+
+  if (
+    combatant.getFlag("world", "v6DashEntryType") === "Minor"
+  ) return;
+
+  const damage = Number(props.PERSISTENTDMG ?? 0);
+  const health = Number(props.Health ?? 0);
+  const duration = Number(props.PERSISTENTDURATION ?? 0);
+  const indefinite = props.PERSISTENTINDEFINITE ?? true;
+
+  if (damage <= 0 || health <= 0) return;
+  if (!indefinite && duration <= 0) return;
+
+  if (
+    combatant.getFlag("world", "v6PersistentLastRound")
+      === combat.round
+  ) return;
+
+  await combatant.setFlag(
+    "world",
+    "v6PersistentLastRound",
+    combat.round
+  );
+
+  const remaining = Math.max(0, duration - 1);
+
+  const updates = {
+    "system.props.Health":
+      Math.max(0, health - damage)
+  };
+
+  if (!indefinite) {
+    updates["system.props.PERSISTENTDURATION"] = remaining;
+
+    if (remaining === 0) {
+      updates["system.props.PERSISTENTDMG"] = 0;
+      updates["system.props.PERSISTENTTYPE"] = "blank";
+      updates["system.props.PERSISTENTINDEFINITE"] = true;
+    }
+  }
+
+  await actor.update(updates);
+
+  console.log("V6 CONTINUING DAMAGE — SORK", {
+    name: combatant.name,
+    damage,
+    remaining: indefinite ? "Until cleared" : remaining
+  });
+
+});
+/* =========================================
    V6 COMBAT — REACTION STATE
    ========================================= */
 
