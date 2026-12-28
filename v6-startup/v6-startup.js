@@ -9930,11 +9930,45 @@ Hooks.on("updateCombat", async (combat, changed) => {
 
   await actor.update(updates);
 
-  console.log("V6 CONTINUING DAMAGE — SORK", {
-    name: combatant.name,
-    damage,
-    remaining: indefinite ? "Until cleared" : remaining
-  });
+const damageName = document.createElement("span");
+damageName.textContent = combatant.name;
+
+const damageType = document.createElement("span");
+damageType.textContent =
+  String(props.PERSISTENTTYPE ?? "Damage").toUpperCase();
+
+await ChatMessage.create({
+  speaker: ChatMessage.getSpeaker({ actor }),
+  whisper: combatant.hidden
+    ? ChatMessage.getWhisperRecipients("GM").map(u => u.id)
+    : [],
+  content: `
+    <div style="text-align:center;">
+      <h2>CONTINUING DAMAGE</h2>
+
+      <strong>${damageName.innerHTML}</strong>
+
+      <p style="color:#d44; font-size:1.3em;">
+        <strong>
+          ${health - Math.max(0, health - damage)}
+          ${damageType.innerHTML} DAMAGE
+        </strong>
+      </p>
+
+      <p>
+        HEALTH: ${health} → ${Math.max(0, health - damage)}
+      </p>
+
+      <p>
+        ${indefinite
+          ? "CONTINUES UNTIL CLEARED"
+          : remaining > 0
+            ? `ROUNDS REMAINING: ${remaining}`
+            : "CONTINUING DAMAGE CLEARED"}
+      </p>
+    </div>
+  `
+});
 
 });
 /* =========================================
