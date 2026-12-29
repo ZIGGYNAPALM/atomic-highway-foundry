@@ -8598,6 +8598,8 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         removeButton.style.cursor = "pointer";
         removeButton.style.fontWeight = "bold";
+        removeButton.style.fontSize = "21px";
+        removeButton.style.color = "#d44";
 
         removeButton.onclick = async (event) => {
           event.preventDefault();
