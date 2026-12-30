@@ -7355,6 +7355,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       if (!list) {
         list = doc.createElement("div");
         list.classList.add("v6-dash-pc-list");
+        list.style.width = "100%";
+        list.style.padding = "0 12px";
+        list.style.boxSizing = "border-box";
         box.appendChild(list);
       }
 
@@ -7370,13 +7373,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.classList.add("v6-dash-pc-entry");
         entry.dataset.uuid = uuid;
-        entry.style.display = "flex";
+        entry.style.display = "grid";
+        entry.style.gridTemplateColumns =
+          "24px minmax(0, 1fr) 60px 40px 24px";
         entry.style.alignItems = "center";
-        entry.style.justifyContent = "space-between";
-        entry.style.gap = "6px";
-
+        entry.style.justifyItems = "center";
+        entry.style.gap = "8px";
         const memberName = doc.createElement("span");
-        memberName.classList.add("v6-dash-pc-name");		  
+        memberName.classList.add("v6-dash-pc-name");		 
+		memberName.style.justifySelf = "start";
         memberName.textContent = member.name;
 
         memberName.style.cursor = "pointer";
