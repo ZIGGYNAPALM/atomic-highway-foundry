@@ -98,19 +98,7 @@ Hooks.on(
     });
   }
 );
-/* =========================================
-   V6 GM DASH — AUTO OPEN
-   ========================================= */
 
-Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-
-  const dashboard = game.actors.getName("GM DASHBOARD");
-
-  if (!dashboard) return;
-
-  await dashboard.sheet.render(true);
-});
 Hooks.once("ready", async () => {
 
   console.log("V6 STARTUP — SORK");
