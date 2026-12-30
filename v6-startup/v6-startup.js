@@ -7376,7 +7376,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.dataset.uuid = uuid;
         entry.style.display = "grid";
         entry.style.gridTemplateColumns =
-          "24px minmax(0, 1fr) 60px 40px 24px";
+          "24px minmax(0, 1fr) 44px 60px 40px 24px";
         entry.style.alignItems = "center";
         entry.style.justifyItems = "center";
         entry.style.gap = "8px";
@@ -7445,7 +7445,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         removeButton.style.fontWeight = "bold";
         removeButton.style.fontSize = "21px";
         removeButton.style.color = "#d44";
-		removeButton.style.gridColumn = "5";
+		removeButton.style.gridColumn = "6";
         removeButton.onclick = async (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -7634,7 +7634,35 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           entry.appendChild(fortuneDisplay);
         }		  
         entry.appendChild(removeButton);
+/* V6 GM DASH — PC PROTECTION INDICATOR */
 
+        const protectionDisplay = doc.createElement("span");
+
+        protectionDisplay.classList.add("v6-dash-pc-protection");
+        protectionDisplay.style.gridColumn = "3";
+        protectionDisplay.style.fontWeight = "bold";
+        protectionDisplay.style.whiteSpace = "nowrap";
+        protectionDisplay.title = "Protection";
+
+        protectionDisplay.innerHTML =
+          `<i class="fas fa-shield-alt"></i> ${
+            Number(props.PROTECTION ?? 0)
+          }`;
+
+        entry.appendChild(protectionDisplay);
+
+        healthDisplay.style.gridColumn = "4";
+
+        const fortuneIndicator =
+          entry.querySelector(".v6-dash-pc-fortune");
+
+        if (fortuneIndicator) {
+          fortuneIndicator.style.gridColumn = "5";
+        }
+
+        for (const child of entry.children) {
+          child.style.gridRow = "1";
+        }
         list.appendChild(entry);
       }
 
