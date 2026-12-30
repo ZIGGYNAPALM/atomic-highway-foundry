@@ -8052,6 +8052,10 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       if (!list) {
         list = doc.createElement("div");
         list.classList.add("v6-dash-npc-list");
+		list.style.width = "100%";
+		list.style.padding = "12px";
+		list.style.boxSizing = "border-box";
+		list.style.alignSelf = "flex-start";  
         box.appendChild(list);
       }
 
@@ -8067,10 +8071,12 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.classList.add("v6-dash-npc-entry");
         entry.dataset.uuid = uuid;
-        entry.style.display = "flex";
-        entry.style.alignItems = "center";
-        entry.style.justifyContent = "space-between";
-        entry.style.gap = "6px";
+        entry.style.display = "grid";
+		entry.style.gridTemplateColumns =
+  		"24px max-content 24px minmax(0, 1fr) 60px 40px 24px";
+		entry.style.gap = "8px";
+		entry.style.alignItems = "center";
+		entry.style.justifyItems = "center";
 
         const memberName = doc.createElement("span");
         memberName.textContent = member.name;
@@ -8395,7 +8401,10 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           entry.appendChild(fortuneDisplay);
         }
         entry.appendChild(removeButton);
-
+		Array.from(entry.children).forEach((child, i) => {
+  		child.style.gridColumn = String(i < 3 ? i + 1 : i + 2);
+  		child.style.justifySelf = i === 1 ? "start" : "center";
+			});
         list.appendChild(entry);
       }
 
