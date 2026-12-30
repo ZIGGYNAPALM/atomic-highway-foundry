@@ -7445,7 +7445,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         removeButton.style.fontWeight = "bold";
         removeButton.style.fontSize = "21px";
         removeButton.style.color = "#d44";
-
+		removeButton.style.gridColumn = "5";
         removeButton.onclick = async (event) => {
           event.preventDefault();
           event.stopPropagation();
