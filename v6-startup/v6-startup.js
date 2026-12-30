@@ -8406,6 +8406,9 @@ Hooks.on("renderApplicationV2", async (app, element) => {
   		child.style.gridColumn = String(i < 3 ? i + 1 : i + 2);
   		child.style.justifySelf = i === 1 ? "start" : "center";
 			});
+
+		 removeButton.style.gridColumn = "7";
+		  
         list.appendChild(entry);
       }
 
