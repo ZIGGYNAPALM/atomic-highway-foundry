@@ -7422,7 +7422,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.dataset.uuid = uuid;
         entry.style.display = "grid";
         entry.style.gridTemplateColumns =
-       "24px minmax(0, 1fr) 40px 24px 32px 44px 60px 40px 24px";
+       "24px minmax(0, 1fr) 40px 24px 32px 44px 60px 48px 40px 24px";
         entry.style.alignItems = "center";
         entry.style.justifyItems = "center";
         entry.style.gap = "8px";
@@ -7751,13 +7751,39 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.appendChild(protectionDisplay);
 
         healthDisplay.style.gridColumn = "7";
+        /* V6 GM DASH — PC REACTION INDICATOR */
+
+        const reactionDisplay = doc.createElement("span");
+
+        reactionDisplay.classList.add("v6-dash-pc-reactions");
+        reactionDisplay.style.gridColumn = "8";
+        reactionDisplay.style.color = "#70b7ff";
+        reactionDisplay.style.fontWeight = "bold";
+        reactionDisplay.style.whiteSpace = "nowrap";
+        reactionDisplay.title = "Remaining / Maximum Reactions";
+
+        const reactionCandidates = game.combat?.started
+          ? game.combat.combatants.filter(
+              c => c.actor?.uuid === member.uuid
+            )
+          : [];
+
+        const reactionState = reactionCandidates.length === 1
+          ? v6GetReactionState(reactionCandidates[0])
+          : null;
+
+        reactionDisplay.textContent = reactionState
+          ? `R:${reactionState.remaining}/${reactionState.maximum}`
+          : "";
+
+        entry.appendChild(reactionDisplay);		  
         const fortuneIndicator =
           entry.querySelector(".v6-dash-pc-fortune");
 
         if (fortuneIndicator) {
-          fortuneIndicator.style.gridColumn = "8";
+          fortuneIndicator.style.gridColumn = "9";
         }
-        removeButton.style.gridColumn = "9";
+        removeButton.style.gridColumn = "10";
         for (const child of entry.children) {
           child.style.gridRow = "1";
         }
