@@ -6479,7 +6479,17 @@ Hooks.on("updateActor", updatedActor => {
 
     healthDisplay.textContent =
       `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
+    /* V6 GM DASH — LIVE PROTECTION SYNC */
 
+    const protectionDisplay =
+      entry.querySelector(".v6-dash-pc-protection");
+
+    if (protectionDisplay) {
+      protectionDisplay.innerHTML =
+        `<i class="fas fa-shield-alt"></i> ${
+          Number(props.PROTECTION ?? 0)
+        }`;
+    }
     /* V6 GM DASH — LIVE PC FORTUNE SYNC */
 
     const fortuneDisplay =
