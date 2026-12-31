@@ -10181,6 +10181,52 @@ globalThis.v6GetReactionState = function (combatant) {
   };
 };
 /* =========================================
+   V6 GM DASH — LIVE REACTION SYNC
+   ========================================= */
+
+function v6SyncDashReactions() {
+
+  if (!game.user.isGM) return;
+
+  const root = game.actors.getName("GM DASHBOARD")
+    ?.sheet?.element;
+
+  if (!root) return;
+
+  for (const entry of root.querySelectorAll(".v6-dash-pc-entry")) {
+
+    const display =
+      entry.querySelector(".v6-dash-pc-reactions");
+
+    if (!display) continue;
+
+    const candidates = game.combat?.started
+      ? game.combat.combatants.filter(
+          c => c.actor?.uuid === entry.dataset.uuid
+        )
+      : [];
+
+    const state = candidates.length === 1
+      ? v6GetReactionState(candidates[0])
+      : null;
+
+    display.textContent = state
+      ? `R:${state.remaining}/${state.maximum}`
+      : "";
+  }
+}
+
+for (const hook of [
+  "updateCombatant",
+  "createCombatant",
+  "deleteCombatant",
+  "updateCombat",
+  "deleteCombat",
+  "updateActor"
+]) {
+  Hooks.on(hook, v6SyncDashReactions);
+}
+/* =========================================
    V6 COMBAT — SPEND REACTION
    ========================================= */
 
