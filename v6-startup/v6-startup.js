@@ -6479,6 +6479,17 @@ Hooks.on("updateActor", updatedActor => {
 
     healthDisplay.textContent =
       `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
+    /* V6 GM DASH — LIVE NONLETHAL SYNC */
+
+    const nonlethalDisplay =
+      entry.querySelector(".v6-dash-pc-nonlethal");
+
+    if (nonlethalDisplay) {
+      const nonlethal = Number(props.NONLETHALDMG ?? 0);
+
+      nonlethalDisplay.textContent =
+        nonlethal > 0 ? `+${nonlethal}` : "";
+    }	  
     /* V6 GM DASH — LIVE PROTECTION SYNC */
 
     const protectionDisplay =
@@ -7386,7 +7397,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.dataset.uuid = uuid;
         entry.style.display = "grid";
         entry.style.gridTemplateColumns =
-          "24px minmax(0, 1fr) 44px 60px 40px 24px";
+          "24px minmax(0, 1fr) 32px 44px 60px 40px 24px";
         entry.style.alignItems = "center";
         entry.style.justifyItems = "center";
         entry.style.gap = "8px";
@@ -7644,12 +7655,28 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           entry.appendChild(fortuneDisplay);
         }		  
         entry.appendChild(removeButton);
+        /* V6 GM DASH — PC NONLETHAL INDICATOR */
+
+        const nonlethalDisplay = doc.createElement("span");
+
+        nonlethalDisplay.classList.add("v6-dash-pc-nonlethal");
+        nonlethalDisplay.style.gridColumn = "3";
+        nonlethalDisplay.style.color = "#ffb347";
+        nonlethalDisplay.style.fontWeight = "bold";
+        nonlethalDisplay.title = "Nonlethal Damage";
+
+        const nonlethal = Number(props.NONLETHALDMG ?? 0);
+
+        nonlethalDisplay.textContent =
+          nonlethal > 0 ? `+${nonlethal}` : "";
+
+        entry.appendChild(nonlethalDisplay);		  
 /* V6 GM DASH — PC PROTECTION INDICATOR */
 
         const protectionDisplay = doc.createElement("span");
 
         protectionDisplay.classList.add("v6-dash-pc-protection");
-        protectionDisplay.style.gridColumn = "3";
+        protectionDisplay.style.gridColumn = "4";
         protectionDisplay.style.fontWeight = "bold";
         protectionDisplay.style.whiteSpace = "nowrap";
         protectionDisplay.title = "Protection";
@@ -7661,15 +7688,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.appendChild(protectionDisplay);
 
-        healthDisplay.style.gridColumn = "4";
-
+        healthDisplay.style.gridColumn = "5";
         const fortuneIndicator =
           entry.querySelector(".v6-dash-pc-fortune");
 
         if (fortuneIndicator) {
-          fortuneIndicator.style.gridColumn = "5";
+          fortuneIndicator.style.gridColumn = "6";
         }
-
+        removeButton.style.gridColumn = "7";
         for (const child of entry.children) {
           child.style.gridRow = "1";
         }
