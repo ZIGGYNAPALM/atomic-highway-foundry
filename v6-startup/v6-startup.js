@@ -7706,7 +7706,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         const proneDisplay = doc.createElement("span");
 
         proneDisplay.classList.add("v6-dash-pc-prone");
-        proneDisplay.style.gridColumn = "3";
+        proneDisplay.style.gridColumn = "4";
         proneDisplay.style.color = "#ffb347";
         proneDisplay.title = "Prone";
 
@@ -7722,7 +7722,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         const nonlethalDisplay = doc.createElement("span");
 
         nonlethalDisplay.classList.add("v6-dash-pc-nonlethal");
-        nonlethalDisplay.style.gridColumn = "4";
+        nonlethalDisplay.style.gridColumn = "5";
         nonlethalDisplay.style.color = "#ffb347";
         nonlethalDisplay.style.fontWeight = "bold";
         nonlethalDisplay.title = "Nonlethal Damage";
@@ -7738,7 +7738,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         const protectionDisplay = doc.createElement("span");
 
         protectionDisplay.classList.add("v6-dash-pc-protection");
-        protectionDisplay.style.gridColumn = "5";
+        protectionDisplay.style.gridColumn = "6";
         protectionDisplay.style.fontWeight = "bold";
         protectionDisplay.style.whiteSpace = "nowrap";
         protectionDisplay.title = "Protection";
@@ -7750,14 +7750,14 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         entry.appendChild(protectionDisplay);
 
-        healthDisplay.style.gridColumn = "6";
+        healthDisplay.style.gridColumn = "7";
         const fortuneIndicator =
           entry.querySelector(".v6-dash-pc-fortune");
 
         if (fortuneIndicator) {
-          fortuneIndicator.style.gridColumn = "7";
+          fortuneIndicator.style.gridColumn = "8";
         }
-        removeButton.style.gridColumn = "8";
+        removeButton.style.gridColumn = "9";
         for (const child of entry.children) {
           child.style.gridRow = "1";
         }
