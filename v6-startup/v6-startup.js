@@ -6479,6 +6479,22 @@ Hooks.on("updateActor", updatedActor => {
 
     healthDisplay.textContent =
       `${props.Health ?? 0} / ${props.MAXHEALTH ?? 0}`;
+    /* V6 GM DASH — LIVE CONTINUING DAMAGE SYNC */
+
+    const persistentDisplay =
+      entry.querySelector(".v6-dash-pc-persistent");
+
+    if (persistentDisplay) {
+      const persistentDamage = Number(props.PERSISTENTDMG ?? 0);
+
+      persistentDisplay.innerHTML =
+        persistentDamage > 0
+          ? `<i class="fas fa-fire"></i> ${persistentDamage}`
+          : "";
+
+      persistentDisplay.title =
+        `Continuing Damage: ${props.PERSISTENTTYPE ?? ""} (${persistentDamage} per round)`;
+    }	  
 	    /* V6 GM DASH — LIVE PRONE SYNC */
 
     const proneDisplay =
@@ -7406,7 +7422,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.dataset.uuid = uuid;
         entry.style.display = "grid";
         entry.style.gridTemplateColumns =
-         "24px minmax(0, 1fr) 24px 32px 44px 60px 40px 24px";
+       "24px minmax(0, 1fr) 40px 24px 32px 44px 60px 40px 24px";
         entry.style.alignItems = "center";
         entry.style.justifyItems = "center";
         entry.style.gap = "8px";
@@ -7664,6 +7680,27 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           entry.appendChild(fortuneDisplay);
         }		  
         entry.appendChild(removeButton);
+		          /* V6 GM DASH — PC CONTINUING DAMAGE INDICATOR */
+
+        const persistentDisplay = doc.createElement("span");
+
+        persistentDisplay.classList.add("v6-dash-pc-persistent");
+        persistentDisplay.style.gridColumn = "3";
+        persistentDisplay.style.color = "#ff5555";
+        persistentDisplay.style.fontWeight = "bold";
+        persistentDisplay.style.whiteSpace = "nowrap";
+
+        const persistentDamage = Number(props.PERSISTENTDMG ?? 0);
+
+        persistentDisplay.innerHTML =
+          persistentDamage > 0
+            ? `<i class="fas fa-fire"></i> ${persistentDamage}`
+            : "";
+
+        persistentDisplay.title =
+          `Continuing Damage: ${props.PERSISTENTTYPE ?? ""} (${persistentDamage} per round)`;
+
+        entry.appendChild(persistentDisplay);
 		          /* V6 GM DASH — PC PRONE INDICATOR */
 
         const proneDisplay = doc.createElement("span");
