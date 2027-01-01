@@ -8226,7 +8226,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.dataset.uuid = uuid;
         entry.style.display = "grid";
 		entry.style.gridTemplateColumns =
-  		"24px max-content 24px minmax(0, 1fr) 60px 40px 24px";
+  		"24px 24px minmax(0, 1fr) 40px 24px 32px 44px 60px 48px 40px 24px";
 		entry.style.gap = "8px";
 		entry.style.alignItems = "center";
 		entry.style.justifyItems = "center";
@@ -8554,12 +8554,126 @@ Hooks.on("renderApplicationV2", async (app, element) => {
           entry.appendChild(fortuneDisplay);
         }
         entry.appendChild(removeButton);
-		Array.from(entry.children).forEach((child, i) => {
-  		child.style.gridColumn = String(i < 3 ? i + 1 : i + 2);
-  		child.style.justifySelf = i === 1 ? "start" : "center";
-			});
+        /* V6 GM DASH — NPC INDICATORS */
 
-		 removeButton.style.gridColumn = "8";
+        entry.children[0].style.gridColumn = "1";
+
+        visibilityButton.style.gridColumn = "2";
+
+        memberName.style.gridColumn = "3";
+        memberName.style.justifySelf = "start";
+
+        function addNPCIndicator(column, className, color, html, title) {
+
+          const display = doc.createElement("span");
+
+          display.classList.add(className);
+          display.style.gridColumn = String(column);
+          display.style.color = color;
+          display.style.fontWeight = "bold";
+          display.style.whiteSpace = "nowrap";
+          display.innerHTML = html;
+          display.title = title;
+
+          entry.appendChild(display);
+
+          return display;
+        }
+
+        /* CONTINUING DAMAGE */
+
+        const persistentDamage =
+          Number(props.PERSISTENTDMG ?? 0);
+
+        addNPCIndicator(
+          4,
+          "v6-dash-npc-persistent",
+          "#ff5555",
+          persistentDamage > 0
+            ? `<i class="fas fa-fire"></i> ${persistentDamage}`
+            : "",
+          `Continuing Damage: ${props.PERSISTENTTYPE ?? ""} (${persistentDamage} per round)`
+        );
+
+        /* PRONE */
+
+        addNPCIndicator(
+          5,
+          "v6-dash-npc-prone",
+          "#ffb347",
+          '<i class="fa-solid fa-person-falling" style="transform:rotate(-45deg)"></i>',
+          "Prone"
+        ).style.visibility = props.PRONE
+          ? "visible"
+          : "hidden";
+
+        /* NONLETHAL DAMAGE */
+
+        const nonlethalDamage =
+          Number(props.NONLETHALDMG ?? 0);
+
+        addNPCIndicator(
+          6,
+          "v6-dash-npc-nonlethal",
+          "#ffb347",
+          nonlethalDamage > 0
+            ? `+${nonlethalDamage}`
+            : "",
+          "Nonlethal Damage"
+        );
+
+        /* PROTECTION */
+
+        addNPCIndicator(
+          7,
+          "v6-dash-npc-protection",
+          "inherit",
+          `<i class="fas fa-shield-alt"></i> ${Number(props.PROTECTION ?? 0)}`,
+          "Protection"
+        );
+
+        /* HEALTH */
+
+        healthDisplay.style.gridColumn = "8";
+
+        /* REACTIONS */
+
+        const reactionCandidates = game.combat?.started
+          ? game.combat.combatants.filter(
+              c => c.actor?.uuid === member.uuid
+            )
+          : [];
+
+        const reactionState = reactionCandidates.length === 1
+          ? v6GetReactionState(reactionCandidates[0])
+          : null;
+
+        addNPCIndicator(
+          9,
+          "v6-dash-npc-reactions",
+          "#70b7ff",
+          reactionState
+            ? `R:${reactionState.remaining}/${reactionState.maximum}`
+            : "",
+          "Remaining / Maximum Reactions"
+        );
+
+        /* FORTUNE */
+
+        const fortuneIndicator =
+          entry.querySelector(".v6-dash-npc-fortune");
+
+        if (fortuneIndicator) {
+          fortuneIndicator.style.gridColumn = "10";
+        }
+
+        /* REMOVE */
+
+        removeButton.style.gridColumn = "11";
+
+        for (const child of entry.children) {
+          child.style.gridRow = "1";
+        }t
 		  
         list.appendChild(entry);
       }
