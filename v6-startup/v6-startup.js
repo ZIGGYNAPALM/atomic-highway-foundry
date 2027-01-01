@@ -10406,6 +10406,59 @@ function v6SyncDashReactions() {
       ? `R:${state.remaining}/${state.maximum}`
       : "";
   }
+	  /* V6 GM DASH — LIVE MINOR NPC SYNC */
+
+  for (const entry of root.querySelectorAll(".v6-dash-minor-entry")) {
+
+    const combatant = game.combat?.started
+      ? Array.from(game.combat.combatants).find(c =>
+          c.getFlag("world", "v6DashEntryId") === entry.dataset.id
+        )
+      : null;
+
+    /* PRONE */
+
+    const proneDisplay =
+      entry.querySelector(".v6-dash-minor-prone");
+
+    if (proneDisplay) {
+      proneDisplay.style.visibility =
+        combatant?.getFlag("world", "v6Prone") === true
+          ? "visible"
+          : "hidden";
+    }
+
+    /* REACTIONS */
+
+    const reactionDisplay =
+      entry.querySelector(".v6-dash-minor-reactions");
+
+    const state = combatant
+      ? v6GetReactionState(combatant)
+      : null;
+
+    if (reactionDisplay) {
+      reactionDisplay.textContent = state
+        ? `R:${state.remaining}/${state.maximum}`
+        : "";
+    }
+
+    /* PROTECTION */
+
+    const protectionDisplay =
+      entry.querySelector(".v6-dash-minor-protection");
+
+    const member = game.actors.find(
+      a => a.uuid === entry.dataset.uuid
+    );
+
+    if (protectionDisplay && member) {
+      protectionDisplay.innerHTML =
+        `<i class="fas fa-shield-alt"></i> ${
+          Number(member.system?.props?.PROTECTION ?? 0)
+        }`;
+    }
+  }
 }
 
 for (const hook of [
