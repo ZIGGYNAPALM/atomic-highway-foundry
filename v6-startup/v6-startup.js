@@ -8791,11 +8791,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       const originalLabel =
         box.querySelector(".custom-system-label-root");
 
-      let list = box.querySelector(".v6-dash-minor-list");
+    let list = box.querySelector(".v6-dash-minor-list");
 
       if (!list) {
         list = doc.createElement("div");
         list.classList.add("v6-dash-minor-list");
+        list.style.width = "100%";
+        list.style.padding = "12px";
+        list.style.boxSizing = "border-box";
+        list.style.alignSelf = "flex-start";
         box.appendChild(list);
       }
 
@@ -8812,11 +8816,13 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.classList.add("v6-dash-minor-entry");
         entry.dataset.id = saved.id;
         entry.dataset.uuid = saved.uuid;
-        entry.style.display = "flex";
+        entry.style.display = "grid";
+        entry.style.gridTemplateColumns =
+          "24px 24px minmax(0, 1fr) 24px 44px 48px 24px";
         entry.style.alignItems = "center";
-        entry.style.justifyContent = "space-between";
         entry.style.gap = "6px";
-
+        entry.style.width = "100%";
+        entry.style.boxSizing = "border-box";
         const memberName = doc.createElement("span");
 
         memberName.textContent =
@@ -9010,7 +9016,80 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 		  
         entry.appendChild(visibilityButton);		  
         entry.appendChild(removeButton);
+		        /* V6 GM DASH — MINOR NPC INDICATORS */
 
+        excludeBox.style.gridColumn = "1";
+        visibilityButton.style.gridColumn = "2";
+        memberName.style.gridColumn = "3";
+        removeButton.style.gridColumn = "7";
+
+        const props = member.system?.props ?? {};
+
+        const combatant = game.combat?.started
+          ? Array.from(game.combat.combatants).find(c =>
+              c.getFlag("world", "v6DashEntryId") === saved.id
+            )
+          : null;
+
+        function addMinorIndicator(column, className, color, html, title) {
+          const display = doc.createElement("span");
+
+          display.classList.add(className);
+          display.style.gridColumn = String(column);
+          display.style.color = color;
+          display.style.fontWeight = "bold";
+          display.style.whiteSpace = "nowrap";
+          display.innerHTML = html;
+          display.title = title;
+
+          entry.appendChild(display);
+          return display;
+        }
+
+        /* PRONE */
+
+        const prone =
+          combatant?.getFlag("world", "v6Prone") === true;
+
+        addMinorIndicator(
+          4,
+          "v6-dash-minor-prone",
+          "#ffb347",
+          '<i class="fa-solid fa-person-falling" style="transform:rotate(-45deg)"></i>',
+          "Prone"
+        ).style.visibility = prone ? "visible" : "hidden";
+
+        /* PROTECTION */
+
+        addMinorIndicator(
+          5,
+          "v6-dash-minor-protection",
+          "inherit",
+          `<i class="fas fa-shield-alt"></i> ${Number(props.PROTECTION ?? 0)}`,
+          "Protection"
+        );
+
+        /* REACTIONS */
+
+        const reactionState = combatant
+          ? v6GetReactionState(combatant)
+          : null;
+
+        addMinorIndicator(
+          6,
+          "v6-dash-minor-reactions",
+          "#70b7ff",
+          reactionState
+            ? `R:${reactionState.remaining}/${reactionState.maximum}`
+            : "",
+          "Remaining / Maximum Reactions"
+        );
+
+        for (const child of entry.children) {
+          child.style.gridRow = "1";
+          child.style.justifySelf =
+            child === memberName ? "start" : "center";
+        }
         list.appendChild(entry);
       }
 
