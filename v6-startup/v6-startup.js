@@ -8673,7 +8673,7 @@ Hooks.on("renderApplicationV2", async (app, element) => {
 
         for (const child of entry.children) {
           child.style.gridRow = "1";
-        }t
+        }
 		  
         list.appendChild(entry);
       }
