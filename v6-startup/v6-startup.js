@@ -6482,7 +6482,7 @@ Hooks.on("updateActor", updatedActor => {
     /* V6 GM DASH — LIVE CONTINUING DAMAGE SYNC */
 
     const persistentDisplay =
-      entry.querySelector(".v6-dash-pc-persistent");
+      entry.querySelector(".v6-dash-pc-persistent, .v6-dash-npc-persistent");
 
     if (persistentDisplay) {
       const persistentDamage = Number(props.PERSISTENTDMG ?? 0);
@@ -6498,7 +6498,7 @@ Hooks.on("updateActor", updatedActor => {
 	    /* V6 GM DASH — LIVE PRONE SYNC */
 
     const proneDisplay =
-      entry.querySelector(".v6-dash-pc-prone");
+      entry.querySelector(".v6-dash-pc-prone, .v6-dash-npc-prone");
 
     if (proneDisplay) {
       proneDisplay.style.visibility =
@@ -6507,7 +6507,7 @@ Hooks.on("updateActor", updatedActor => {
     /* V6 GM DASH — LIVE NONLETHAL SYNC */
 
     const nonlethalDisplay =
-      entry.querySelector(".v6-dash-pc-nonlethal");
+     entry.querySelector(".v6-dash-pc-nonlethal, .v6-dash-npc-nonlethal");
 
     if (nonlethalDisplay) {
       const nonlethal = Number(props.NONLETHALDMG ?? 0);
@@ -6518,7 +6518,7 @@ Hooks.on("updateActor", updatedActor => {
     /* V6 GM DASH — LIVE PROTECTION SYNC */
 
     const protectionDisplay =
-      entry.querySelector(".v6-dash-pc-protection");
+     entry.querySelector(".v6-dash-pc-protection, .v6-dash-npc-protection");
 
     if (protectionDisplay) {
       protectionDisplay.innerHTML =
@@ -10307,11 +10307,10 @@ function v6SyncDashReactions() {
 
   if (!root) return;
 
-  for (const entry of root.querySelectorAll(".v6-dash-pc-entry")) {
+  for (const entry of root.querySelectorAll(".v6-dash-pc-entry, .v6-dash-npc-entry")) {
 
     const display =
-      entry.querySelector(".v6-dash-pc-reactions");
-
+      entry.querySelector(".v6-dash-pc-reactions, .v6-dash-npc-reactions");
     if (!display) continue;
 
     const candidates = game.combat?.started
