@@ -6518,7 +6518,7 @@ Hooks.on("updateActor", updatedActor => {
     /* V6 GM DASH — LIVE PROTECTION SYNC */
 
     const protectionDisplay =
-     entry.querySelector(".v6-dash-pc-protection, .v6-dash-npc-protection");
+     entry.querySelector(".v6-dash-pc-protection, .v6-dash-npc-protection, .v6-dash-vehicle-protection");
 
     if (protectionDisplay) {
       protectionDisplay.innerHTML =
