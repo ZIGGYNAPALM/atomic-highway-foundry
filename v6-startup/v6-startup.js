@@ -9217,9 +9217,13 @@ Hooks.on("renderApplicationV2", async (app, element) => {
       let list =
         box.querySelector(".v6-dash-vehicle-list");
 
-      if (!list) {
+        if (!list) {
         list = doc.createElement("div");
         list.classList.add("v6-dash-vehicle-list");
+        list.style.width = "100%";
+        list.style.padding = "12px";
+        list.style.boxSizing = "border-box";
+        list.style.alignSelf = "flex-start";
         box.appendChild(list);
       }
 
@@ -9235,10 +9239,15 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.classList.add("v6-dash-vehicle-entry");
         entry.dataset.uuid = uuid;
 
-        entry.style.display = "flex";
+        entry.style.display = "grid";
+
+        entry.style.gridTemplateColumns =
+          "minmax(0, 1fr) 44px 60px 24px";
+
         entry.style.alignItems = "center";
-        entry.style.justifyContent = "space-between";
         entry.style.gap = "6px";
+        entry.style.width = "100%";
+        entry.style.boxSizing = "border-box";
 
         const memberName = doc.createElement("span");
 
@@ -9347,7 +9356,37 @@ Hooks.on("renderApplicationV2", async (app, element) => {
         entry.appendChild(healthDisplay);
 	  
         entry.appendChild(removeButton);
+		        /* V6 GM DASH — VEHICLE INDICATORS */
 
+        memberName.style.gridColumn = "1";
+        healthDisplay.style.gridColumn = "3";
+        removeButton.style.gridColumn = "4";
+
+        const protectionDisplay = doc.createElement("span");
+
+        protectionDisplay.classList.add(
+          "v6-dash-vehicle-protection"
+        );
+
+        protectionDisplay.style.gridColumn = "2";
+        protectionDisplay.style.fontWeight = "bold";
+        protectionDisplay.style.whiteSpace = "nowrap";
+
+        protectionDisplay.innerHTML =
+          `<i class="fas fa-shield-alt"></i> ${
+            Number(props.PROTECTION ?? 0)
+          }`;
+
+        protectionDisplay.title = "Protection";
+
+        entry.appendChild(protectionDisplay);
+
+        for (const child of entry.children) {
+          child.style.gridRow = "1";
+
+          child.style.justifySelf =
+            child === memberName ? "start" : "center";
+        }
         list.appendChild(entry);
       }
 
